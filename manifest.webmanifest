@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#f9f9ff",
+  "theme_color": "#0b57d0",
   "icons": [
     {
       "src": "./icons/class-hub-192-v2.png",
