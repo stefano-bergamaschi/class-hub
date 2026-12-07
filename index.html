@@ -118,11 +118,10 @@
       height: 92px;
       display: grid;
       place-items: center;
-      border-radius: 35px;
+      border-radius: var(--radius-xl);
       background: var(--surface);
       color: var(--primary);
-      transform: rotate(4deg);
-      box-shadow: 0 7px 22px rgb(24 42 102 / 9%);
+      box-shadow: 0 4px 12px rgb(24 42 102 / 8%);
     }
     .date-orb span { display: block; text-align: center; }
     .date-orb small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; }
@@ -247,10 +246,12 @@
     .empty-note {
       margin: 0;
       padding: 15px 16px;
-      border: 1px dashed var(--outline);
+      border: 0;
       border-radius: var(--radius-lg);
-      color: var(--muted);
+      background: var(--surface-2);
+      color: var(--on-surface-variant);
       font-size: 14px;
+      line-height: 1.5;
     }
     .page-title-row {
       display: flex;
@@ -596,7 +597,7 @@
       .event-title { font-size: 14px; }
       .event-subtitle { font-size: 12px; }
       .complete-control { flex-basis: 44px; }
-      .settings-card { padding: 15px; border-radius: 25px; }
+      .settings-card { padding: 15px; border-radius: var(--radius-xl); }
       .theme-option { min-height: 72px; font-size: 11px; }
       .settings-card-heading h2 { font-size: 16px; }
     }
