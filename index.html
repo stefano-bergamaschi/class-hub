@@ -724,6 +724,7 @@
 
 
 
+
 'use strict';
 const CONFIG={timeZone:'Europe/Rome',calendars:{exams:'992a2370cd24e7e5197f368e2f7265614d6fd49ca89ed59d22579968c4ee71ac@group.calendar.google.com',notices:'a08d5e9901e885e206dfaaba92831b4b65b273a82c8e2d752eb5c4c196aa6fcc@group.calendar.google.com',homework:'74712e1ebdb62a7eb7c8752ca2238cdfcb0d2e868f9a42bf74c26408eaf530ed@group.calendar.google.com'},apiKey:'AIzaSyCYjf-s9zT6OZLpjdJovkrmw8_EXMSJDrs'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -732,8 +733,8 @@ const icons={homework:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3
 const palettes={blue:{light:["#0b57d0","#fff","#d3e3fd","#041e49","#565f71","#fff","#dae2f9","#131b2c","#705575","#fff","#fad8fd","#29132e"],dark:["#a8c7fa","#062e6f","#0842a0","#d3e3fd","#bec6dc","#283041","#3e4759","#dae2f9","#e5bde9","#402349","#59335e","#fad8fd"]},violet:{light:["#6750a4","#fff","#eaddff","#21005d","#625b71","#fff","#e8def8","#1d192b","#7d5260","#fff","#ffd8e4","#31111d"],dark:["#d0bcff","#381e72","#4f378b","#eaddff","#ccc2dc","#332d41","#4a4458","#e8def8","#efb8c8","#492532","#633b48","#ffd8e4"]},green:{light:["#146c2e","#fff","#c4eed0","#00210b","#47634a","#fff","#c9e8cb","#04210b","#596510","#fff","#dce8a6","#171d00"],dark:["#8dd99e","#003912","#00531f","#c4eed0","#b0d1b0","#1c361f","#334b35","#c9e8cb","#c3d487","#2c3400","#424b00","#dce8a6"]},rose:{light:["#b3265b","#fff","#ffd9e4","#3e001d","#74565d","#fff","#f4dde2","#28191d","#815343","#fff","#ffdcca","#321302"],dark:["#ffb1c8","#65002e","#8e1044","#ffd9e4","#e2bdc4","#422930","#5b3f46","#f4dde2","#f5bda2","#4b2618","#653d2c","#ffdcca"]},amber:{light:["#8f4a00","#fff","#ffdcc2","#301400","#6f5b40","#fff","#f4dfc0","#261904","#526400","#fff","#dfe9a6","#171d00"],dark:["#ffb77d","#4d2600","#6d3900","#ffdcc2","#d8c3a0","#3d2e16","#55442a","#f4dfc0","#c4d56e","#2a3300","#3d4b00","#dfe9a6"]}};
 const roleNames=["primary","primary-ink","primary-container","primary-container-ink","secondary","secondary-ink","secondary-container","secondary-container-ink","tertiary","tertiary-ink","tertiary-container","tertiary-container-ink"],paletteNames={blue:"Azzurro Google",green:"Verde",violet:"Viola",rose:"Corallo",amber:"Ambra"};
 const pref={theme:localStorage.getItem("class-hub-theme-v1")||"system",palette:localStorage.getItem("class-hub-palette-v1")||"blue"};if(!["system","light","dark"].includes(pref.theme))pref.theme="system";if(!palettes[pref.palette])pref.palette="blue";
-let page="home",mode="schedule",selected=dateKey(),week=monday(selected),events=[],rawHomework=[],ready=false,failed=false,active=null,focusReturn=null,cursor=dateKey(),observer=null,done=loadDone();
-const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:CONFIG.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}),monthFormat=new Intl.DateTimeFormat("it-IT",{timeZone:CONFIG.timeZone,month:"short"}),weekdayFormat=new Intl.DateTimeFormat("it-IT",{timeZone:CONFIG.timeZone,weekday:"short"}),timeFormat=new Intl.DateTimeFormat("it-IT",{timeZone:CONFIG.timeZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+let page="home",mode="schedule",selected="",week="",events=[],rawHomework=[],ready=false,failed=false,active=null,focusReturn=null,cursor="",observer=null,done=loadDone();
+const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:CONFIG.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}),monthFormat=new Intl.DateTimeFormat("it-IT",{timeZone:CONFIG.timeZone,month:"short"}),weekdayFormat=new Intl.DateTimeFormat("it-IT",{timeZone:CONFIG.timeZone,weekday:"short"}),timeFormat=new Intl.DateTimeFormat("it-IT",{timeZone:CONFIG.timeZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});;selected=dateKey();week=monday(selected);cursor=selected
 function dateKey(date){const p=Object.fromEntries(dateFormat.formatToParts(date||new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day}
 function shift(key,n){const[y,m,d]=key.split("-").map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)}
 function monday(key){const[y,m,d]=key.split("-").map(Number);return shift(key,-((new Date(Date.UTC(y,m-1,d)).getUTCDay()+6)%7))}
@@ -771,6 +772,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#detailScreen")
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(pref.theme==="system")applyTheme()});
 applyTheme();renderHome();renderBoard();loadData();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+
 
 
 
