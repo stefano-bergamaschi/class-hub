@@ -416,18 +416,15 @@
       font-size: 12px; font-weight: 700; letter-spacing: .4px;
     }
     .detail-heading-line { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-    .detail-date-line { font-size:12px; font-weight:700; letter-spacing:.4px; color:var(--md-sys-color-on-surface-variant); padding:0; margin:0; background:none; }
+    .detail-date-line {
+      display:inline-flex; align-items:center; gap:8px; min-height:34px; max-width:100%;
+      padding:0; margin:0; color:var(--md-sys-color-on-surface-variant);
+      font-size:12px; font-weight:700; letter-spacing:.4px; line-height:1.45;
+    }
     .detail-date-line .material-symbols-outlined { font-size:16px; color:var(--md-sys-color-primary); }
     .detail-category.assessment { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
     .detail-category .material-symbols-outlined { font-size: 18px; }
     .event-detail-content h1 { margin: 22px 0 24px; max-width: 700px; font-size: clamp(34px, 6vw, 52px); line-height: 1.08; letter-spacing: -1.5px; }
-    .detail-date-line {
-      display: flex; align-items: center; gap: 11px; width: fit-content; max-width: 100%;
-      padding: 14px 18px; margin-bottom: 36px; border-radius: var(--md-sys-shape-corner-lg);
-      background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant);
-      font-size: 14px; line-height: 1.45;
-    }
-    .detail-date-line .material-symbols-outlined { font-size: 20px; color: var(--md-sys-color-primary); }
     .detail-description { max-width: 640px; }
     .detail-description h2 { margin: 0 0 12px; font-size: 20px; font-weight: 650; }
     .detail-description p { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 17px; line-height: 1.72; white-space: pre-line; }
@@ -534,7 +531,6 @@
       .event-page-bar { height: 60px; padding: 0 12px; }
       .event-detail-content { padding: 38px 22px 60px; }
       .event-detail-content h1 { margin-top: 18px; font-size: 36px; }
-      .detail-date-line { margin-bottom: 30px; font-size: 13px; }
       .detail-description p { font-size: 16px; }
       dialog.settings-sheet { border-radius: 0; width: 100vw; }
       .settings-head { min-height: 64px; padding-left: 20px; }
@@ -574,7 +570,7 @@
       <section id="todayPanel" role="tabpanel" aria-labelledby="todayTab">
         <div class="page-header">
           <div>
-            <span class="eyebrow"><span class="demo-dot" aria-hidden="true"></span>Anteprima · dati di esempio</span>
+            
             <h1>Buongiorno</h1>
             <p class="page-description">Le lezioni e le cose da ricordare per oggi, in un colpo d’occhio.</p>
           </div>
@@ -602,7 +598,7 @@
       <section id="calendarPanel" role="tabpanel" aria-labelledby="calendarTab" hidden>
         <div class="calendar-intro">
           <div>
-            <span class="eyebrow"><span class="demo-dot" aria-hidden="true"></span>Anteprima · dati di esempio</span>
+            
             <h1>Tutti gli eventi</h1>
             <p class="page-description">Un unico elenco, ordinato per giorno, con lezioni, compiti, verifiche e avvisi.</p>
           </div>
@@ -622,7 +618,7 @@
         <div class="calendar-list" id="calendarList" aria-live="polite"></div>
       </section>
     </main>
-    <footer class="app-footer">Agenda della classe <span aria-hidden="true">·</span> Anteprima grafica</footer>
+    <footer class="app-footer">Agenda della classe</footer>
   </div>
 
   <section class="event-page" id="eventPage" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
