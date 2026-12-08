@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,menu_book,palette,quiz,school,settings,today&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,menu_book,palette,quiz,school,settings,today,undo&display=block">
   <style>
     :root {
       color-scheme: light;
@@ -884,7 +884,7 @@
       } else {
         lessons.innerHTML = dayEvents.map(function(e) {
           const completed = isTaskCompleted(e);
-          const task = e.description ? '<span class="task-label">' + icon(completed ? "task_alt" : "assignment") + (completed ? "Compito completato" : "Compito assegnato") + '</span>' : "";
+          const task = e.description ? '<span class="task-label">' + icon(completed ? "check" : "assignment") + (completed ? "Compito completato" : "Compito assegnato") + '</span>' : "";
           const support = e.description ? taskDescriptionMarkup(e) : "Nessun compito indicato";
           return '<button class="lesson-item" type="button" data-event-id="' + escapeHtml(e.id) + '" aria-label="Apri ' + escapeHtml(e.title) + (e.description ? ", compito assegnato" : "") + '">' +
             '<span class="lesson-main">' + eventGlyph(e) + '<span class="lesson-copy"><span class="lesson-title">' + escapeHtml(e.title) + '</span><span class="lesson-support">' + support + '</span>' + task + '</span></span>' +
