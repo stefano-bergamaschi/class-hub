@@ -849,22 +849,18 @@
       const dateText = capitalized(formatDate(e.date, {weekday:"long", day:"numeric", month:"long", year:"numeric"}));
       document.getElementById("detailDate").innerHTML = icon("calendar_month") + "<span>" + escapeHtml(dateText) + "</span>";
       const descSection = document.getElementById("detailDescription");
-      if (e.description) {
-        descSection.hidden = false;
-        document.getElementById("detailDescriptionHeading").textContent = e.kind === "lesson" ? "Compito" : "Descrizione";
-        const descriptionText = document.getElementById("detailDescriptionText");
-        descriptionText.textContent = e.description;
-        descriptionText.classList.toggle("task-completed", isTaskCompleted(e));
-        const completionButton = document.getElementById("taskCompletionButton");
-        completionButton.hidden = e.kind !== "lesson";
-        if (e.kind === "lesson") {
-          const completed = isTaskCompleted(e);
-          completionButton.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
-          completionButton.setAttribute("aria-pressed", String(completed));
-        }
-      } else {
-        descSection.hidden = true;
-        document.getElementById("taskCompletionButton").hidden = true;
+      descSection.hidden = false;
+      const hasTask = e.kind === "lesson" && Boolean(e.description);
+      document.getElementById("detailDescriptionHeading").textContent = e.kind === "lesson" ? "Compito" : "Descrizione";
+      const descriptionText = document.getElementById("detailDescriptionText");
+      descriptionText.textContent = e.description || (e.kind === "lesson" ? "Nessun compito assegnato" : "Nessuna descrizione disponibile");
+      descriptionText.classList.toggle("task-completed", hasTask && isTaskCompleted(e));
+      const completionButton = document.getElementById("taskCompletionButton");
+      completionButton.hidden = !hasTask;
+      if (hasTask) {
+        const completed = isTaskCompleted(e);
+        completionButton.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
+        completionButton.setAttribute("aria-pressed", String(completed));
       }
       eventPage.hidden = false;
       document.getElementById("appShell").inert = true;
