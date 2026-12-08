@@ -309,6 +309,7 @@
       color: var(--md-sys-color-primary); font-size: 11px; font-weight: 700;
     }
     .task-label .material-symbols-outlined { font-size: 14px; }
+    .task-description.is-completed { text-decoration: line-through; opacity: .68; }
     .row-chevron { color: var(--md-sys-color-on-surface-variant); }
     .row-chevron .material-symbols-outlined { font-size: 20px; }
     .side-column { display: grid; gap: 18px; }
@@ -428,6 +429,11 @@
     .detail-description { max-width: 640px; }
     .detail-description h2 { margin: 0 0 12px; font-size: 20px; font-weight: 650; }
     .detail-description p { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 17px; line-height: 1.72; white-space: pre-line; }
+    .detail-description p.task-completed { text-decoration: line-through; opacity: .68; }
+    .task-completion-row { display:flex; justify-content:flex-end; margin-top:24px; }
+    .task-completion-button { min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:0 20px; border:0; border-radius:var(--md-sys-shape-corner-full); background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); font-weight:650; cursor:pointer; }
+    .task-completion-button:hover { box-shadow:var(--md-sys-elevation-1); }
+    .task-completion-button .material-symbols-outlined { font-size:20px; }
 
     dialog.settings-sheet {
       position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(440px, 100vw);
@@ -627,6 +633,7 @@
       <div class="detail-heading-line"><span class="detail-category" id="detailCategory"></span><div class="detail-date-line" id="detailDate"></div></div>
       <h1 id="detailTitle"></h1>
       <section class="detail-description" id="detailDescription"><h2 id="detailDescriptionHeading">Descrizione</h2><p id="detailDescriptionText"></p></section>
+      <div class="task-completion-row"><button class="task-completion-button" id="taskCompletionButton" type="button" hidden></button></div>
     </div>
   </section>
 
@@ -682,6 +689,9 @@
     const kindNames = {lesson:"Materia", assessment:"Verifica o interrogazione", notice:"Avviso"};
     const filterNames = {subject:"Materie", homework:"Compiti", assessment:"Verifiche", notice:"Avvisi"};
     const activeFilters = new Set(["homework","assessment","notice"]);
+    let completedTasks = new Set();
+    try { completedTasks = new Set(JSON.parse(localStorage.getItem("classe-completed-tasks") || "[]")); } catch (error) { completedTasks = new Set(); }
+    let activeEventId = null;
     let activeTab = "today";
     let lastFocusedElement = null;
     let toastTimer = 0;
@@ -776,9 +786,17 @@
       renderToday();
       renderCalendar();
     }
+    function isTaskCompleted(e) { return e.kind === "lesson" && Boolean(e.description) && completedTasks.has(e.id); }
+    function taskDescriptionMarkup(e) {
+      return '<span class="task-description' + (isTaskCompleted(e) ? ' is-completed' : '') + '">' + escapeHtml(e.description) + '</span>';
+    }
     function eventSupport(e) {
       if (e.kind === "lesson") return e.description ? "Compito · " + e.description : "Nessun compito indicato";
       return e.description || "Avviso della classe";
+    }
+    function eventSupportMarkup(e) {
+      if (e.kind === "lesson" && e.description) return 'Compito · ' + taskDescriptionMarkup(e);
+      return escapeHtml(eventSupport(e));
     }
     function eventGlyph(e) {
       const glyph = e.kind === "lesson" ? "menu_book" : (e.kind === "assessment" ? "quiz" : "campaign");
@@ -788,13 +806,14 @@
     function eventRow(e) {
       return '<button class="event-row" type="button" data-event-id="' + escapeHtml(e.id) + '" aria-label="' + escapeHtml(e.title + ", " + formatDate(e.date) + ", " + eventSupport(e)) + '">' +
         eventGlyph(e) +
-        '<span class="event-copy"><span class="event-title">' + escapeHtml(e.title) + '</span><span class="event-support">' + escapeHtml(eventSupport(e)) + '</span></span>' +
+        '<span class="event-copy"><span class="event-title">' + escapeHtml(e.title) + '</span><span class="event-support">' + eventSupportMarkup(e) + '</span></span>' +
         '<span class="row-chevron">' + icon("chevron_right") + '</span></button>';
     }
     function openEvent(id) {
       const e = events.find(function(item) { return item.id === id; });
       if (!e) return;
       lastFocusedElement = document.activeElement;
+      activeEventId = e.id;
       const category = document.getElementById("detailCategory");
       category.className = "detail-category" + (e.kind === "assessment" ? " assessment" : "");
       category.innerHTML = icon(e.kind === "lesson" ? "menu_book" : (e.kind === "assessment" ? "quiz" : "campaign")) + escapeHtml(kindNames[e.kind]);
@@ -805,9 +824,19 @@
       if (e.description) {
         descSection.hidden = false;
         document.getElementById("detailDescriptionHeading").textContent = e.kind === "lesson" ? "Compito" : "Descrizione";
-        document.getElementById("detailDescriptionText").textContent = e.description;
+        const descriptionText = document.getElementById("detailDescriptionText");
+        descriptionText.textContent = e.description;
+        descriptionText.classList.toggle("task-completed", isTaskCompleted(e));
+        const completionButton = document.getElementById("taskCompletionButton");
+        completionButton.hidden = e.kind !== "lesson";
+        if (e.kind === "lesson") {
+          const completed = isTaskCompleted(e);
+          completionButton.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
+          completionButton.setAttribute("aria-pressed", String(completed));
+        }
       } else {
         descSection.hidden = true;
+        document.getElementById("taskCompletionButton").hidden = true;
       }
       eventPage.hidden = false;
       document.getElementById("appShell").inert = true;
@@ -854,8 +883,9 @@
         lessons.innerHTML = '<p class="empty-note">Nessuna lezione in programma.</p>';
       } else {
         lessons.innerHTML = dayEvents.map(function(e) {
-          const task = e.description ? '<span class="task-label">' + icon("assignment") + 'Compito assegnato</span>' : "";
-          const support = e.description ? escapeHtml(e.description) : "Nessun compito indicato";
+          const completed = isTaskCompleted(e);
+          const task = e.description ? '<span class="task-label">' + icon(completed ? "task_alt" : "assignment") + (completed ? "Compito completato" : "Compito assegnato") + '</span>' : "";
+          const support = e.description ? taskDescriptionMarkup(e) : "Nessun compito indicato";
           return '<button class="lesson-item" type="button" data-event-id="' + escapeHtml(e.id) + '" aria-label="Apri ' + escapeHtml(e.title) + (e.description ? ", compito assegnato" : "") + '">' +
             '<span class="lesson-main">' + eventGlyph(e) + '<span class="lesson-copy"><span class="lesson-title">' + escapeHtml(e.title) + '</span><span class="lesson-support">' + support + '</span>' + task + '</span></span>' +
             '<span class="row-chevron">' + icon("chevron_right") + '</span></button>';
@@ -956,6 +986,19 @@
       if (button) openEvent(button.dataset.eventId);
     });
     document.getElementById("detailBack").addEventListener("click", closeEvent);
+    document.getElementById("taskCompletionButton").addEventListener("click", function() {
+      const e = events.find(function(item) { return item.id === activeEventId; });
+      if (!e || e.kind !== "lesson" || !e.description) return;
+      if (completedTasks.has(e.id)) completedTasks.delete(e.id); else completedTasks.add(e.id);
+      try { localStorage.setItem("classe-completed-tasks", JSON.stringify(Array.from(completedTasks))); } catch (error) {}
+      renderToday();
+      renderCalendar();
+      const completed = isTaskCompleted(e);
+      document.getElementById("detailDescriptionText").classList.toggle("task-completed", completed);
+      const button = document.getElementById("taskCompletionButton");
+      button.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
+      button.setAttribute("aria-pressed", String(completed));
+    });
     document.addEventListener("keydown", function(event) { if (event.key === "Escape" && !eventPage.hidden) closeEvent(); });
     document.getElementById("settingsButton").addEventListener("click", function(event) {
       lastFocusedElement = event.currentTarget;
