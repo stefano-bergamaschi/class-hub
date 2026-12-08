@@ -415,6 +415,9 @@
       background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
       font-size: 12px; font-weight: 700; letter-spacing: .4px;
     }
+    .detail-heading-line { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .detail-date-line { font-size:12px; font-weight:700; letter-spacing:.4px; color:var(--md-sys-color-on-surface-variant); padding:0; margin:0; background:none; }
+    .detail-date-line .material-symbols-outlined { font-size:16px; color:var(--md-sys-color-primary); }
     .detail-category.assessment { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
     .detail-category .material-symbols-outlined { font-size: 18px; }
     .event-detail-content h1 { margin: 22px 0 24px; max-width: 700px; font-size: clamp(34px, 6vw, 52px); line-height: 1.08; letter-spacing: -1.5px; }
@@ -580,7 +583,7 @@
         <div class="overview-grid">
           <section class="content-surface" aria-labelledby="lessonsHeading">
             <div class="section-heading">
-              <div><h2 id="lessonsHeading">Lezioni di oggi</h2><p id="lessonCount">Materie</p></div>
+              <div><h2 id="lessonsHeading">Prossime lezioni</h2><p id="lessonCount">Materie</p></div>
               <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">today</span></span>
             </div>
             <div class="lesson-list" id="todayLessons"></div>
@@ -610,7 +613,7 @@
         <section class="filters-area" aria-labelledby="filtersTitle">
           <div class="filters-top"><h2 class="filters-title" id="filtersTitle"><span class="material-symbols-outlined" aria-hidden="true">filter_list</span>Mostra nel calendario</h2><p class="filter-caption" id="filterCaption" aria-live="polite">Tutti i contenuti</p></div>
           <div class="filter-chips" role="group" aria-label="Filtra per contenuto">
-            <button class="filter-chip" type="button" data-filter="subject" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Materie</button>
+            <button class="filter-chip" type="button" data-filter="subject" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Materie</button>
             <button class="filter-chip" type="button" data-filter="homework" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">assignment</span>Compiti</button>
             <button class="filter-chip" type="button" data-filter="assessment" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">quiz</span>Verifiche</button>
             <button class="filter-chip" type="button" data-filter="notice" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">campaign</span>Avvisi</button>
@@ -629,9 +632,8 @@
       </button><span class="event-page-bar-title">Dettaglio evento</span>
     </header>
     <div class="event-detail-content">
-      <span class="detail-category" id="detailCategory"></span>
+      <div class="detail-heading-line"><span class="detail-category" id="detailCategory"></span><div class="detail-date-line" id="detailDate"></div></div>
       <h1 id="detailTitle"></h1>
-      <div class="detail-date-line" id="detailDate"></div>
       <section class="detail-description" id="detailDescription"><h2 id="detailDescriptionHeading">Descrizione</h2><p id="detailDescriptionText"></p></section>
     </div>
   </section>
@@ -687,7 +689,7 @@
     let calendarFailed = false;
     const kindNames = {lesson:"Materia", assessment:"Verifica o interrogazione", notice:"Avviso"};
     const filterNames = {subject:"Materie", homework:"Compiti", assessment:"Verifiche", notice:"Avvisi"};
-    const activeFilters = new Set(["subject","homework","assessment","notice"]);
+    const activeFilters = new Set(["homework","assessment","notice"]);
     let activeTab = "today";
     let lastFocusedElement = null;
     let toastTimer = 0;
@@ -849,8 +851,10 @@
         document.getElementById("noticePreview").innerHTML = "";
         return;
       }
-      const dayEvents = events.filter(function(e) { return e.date === demoDate && e.kind === "lesson"; });
-      document.getElementById("todayDatePill").innerHTML = icon("calendar_month") + "<span>" + escapeHtml(capitalized(formatDate(demoDate, {weekday:"long", day:"numeric", month:"long"}))) + "</span>";
+      const nextLessonDate = events.find(function(e) { return e.date > demoDate && e.kind === "lesson"; })?.date;
+      const dayEvents = nextLessonDate ? events.filter(function(e) { return e.date === nextLessonDate && e.kind === "lesson"; }) : [];
+      const lessonDate = nextLessonDate || demoDate;
+      document.getElementById("todayDatePill").innerHTML = icon("calendar_month") + "<span>" + escapeHtml(capitalized(formatDate(lessonDate, {weekday:"long", day:"numeric", month:"long"}))) + "</span>";
       const taskCount = dayEvents.filter(function(e) { return Boolean(e.description); }).length;
       document.getElementById("lessonCount").textContent = dayEvents.length + (dayEvents.length === 1 ? " materia" : " materie") + " · " + taskCount + (taskCount === 1 ? " compito" : " compiti");
       const lessons = document.getElementById("todayLessons");
@@ -871,6 +875,7 @@
       document.getElementById("noticePreview").innerHTML = sideCard(nextNotice, "Avviso", "campaign", "notice-card");
     }
     function renderCalendar() {
+      const today = todayISO();
       const list = document.getElementById("calendarList");
       if (!calendarReady) {
         list.innerHTML = calendarFailed ? '<p class="empty-note" role="alert">Impossibile caricare i calendari. <button class="text-button" type="button" data-retry-calendars>Riprova</button></p>' : '<p class="empty-note" role="status">Sto caricando i calendari…</p>';
@@ -879,6 +884,7 @@
       const showSubjects = activeFilters.has("subject");
       const showHomework = activeFilters.has("homework");
       const visible = events.filter(function(e) {
+        if (e.date < today) return false;
         if (e.kind === "lesson") return showSubjects || (showHomework && Boolean(e.description));
         return activeFilters.has(e.kind);
       }).sort(function(a,b) { return a.date.localeCompare(b.date); });
