@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME='class-hub-v12';
+const CACHE_NAME='class-hub-v13';
 const APP_SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./icons/class-hub-192-v2.png','./icons/class-hub-512-v2.png','./icons/class-hub-512-maskable-v2.png','./assets/class-hub-logo.svg', './icons/material/home.svg', './icons/material/calendar_today.svg', './icons/material/settings.svg', './icons/material/description.svg', './icons/material/fact_check.svg', './icons/material/announcement.svg', './icons/material/book.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('class-hub-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))));self.clients.claim()});
