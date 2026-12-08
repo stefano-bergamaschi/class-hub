@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,menu_book,palette,quiz,school,settings,today,undo&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,menu_book,palette,quiz,school,settings,today,undo&display=block">
   <style>
     :root {
       color-scheme: light;
@@ -455,11 +455,11 @@
     .settings-section h3 { margin: 0 0 7px; font-size: 16px; font-weight: 650; }
     .settings-section h3 .material-symbols-outlined { margin-right: 7px; color: var(--md-sys-color-primary); font-size: 19px; vertical-align: -4px; }
     .settings-section p { margin: 0 0 16px; color: var(--md-sys-color-on-surface-variant); font-size: 13px; line-height: 1.5; }
-    .segmented-control { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full); }
+    .segmented-control { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 4px; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-full); }
     .segment-button {
-      min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px;
       border: 0; border-radius: var(--md-sys-shape-corner-full); background: transparent;
-      color: var(--md-sys-color-on-surface-variant); font-size: 14px; font-weight: 600; cursor: pointer;
+      color: var(--md-sys-color-on-surface-variant); font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .segment-button .material-symbols-outlined { font-size: 18px; }
     .segment-button[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
@@ -681,8 +681,9 @@
     <div class="settings-body">
       <section class="settings-section" aria-labelledby="themeHeading">
         <h3 id="themeHeading">Tema</h3><p>Scegli l’aspetto che preferisci.</p>
-        <div class="segmented-control" role="group" aria-label="Tema chiaro o scuro">
-          <button class="segment-button" type="button" data-mode="light" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">light_mode</span>Chiaro</button>
+        <div class="segmented-control" role="group" aria-label="Tema automatico, chiaro o scuro">
+          <button class="segment-button" type="button" data-mode="auto" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">brightness_auto</span>Automatico</button>
+          <button class="segment-button" type="button" data-mode="light" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">light_mode</span>Chiaro</button>
           <button class="segment-button" type="button" data-mode="dark" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>Scuro</button>
         </div>
       </section>
@@ -983,17 +984,24 @@
     function readPreferences() {
       try {
         const saved = JSON.parse(localStorage.getItem("classe-preferences") || "{}");
-        return {mode: saved.mode === "dark" ? "dark" : "light", theme: ["violet","blue","teal","rose"].includes(saved.theme) ? saved.theme : "violet"};
-      } catch (error) { return {mode:"light", theme:"violet"}; }
+        let mode = "auto";
+        if (saved.mode === "dark") mode = "dark";
+        else if (saved.mode === "light" && saved.version === 2) mode = "light";
+        return {mode:mode, theme:["violet","blue","teal","rose"].includes(saved.theme) ? saved.theme : "violet"};
+      } catch (error) { return {mode:"auto", theme:"violet"}; }
     }
+    const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    let selectedMode = "auto";
     function applyPreferences(mode, theme, announce) {
-      root.dataset.mode = mode;
+      selectedMode = mode;
+      const effectiveMode = mode === "auto" ? (systemColorScheme.matches ? "dark" : "light") : mode;
+      root.dataset.mode = effectiveMode;
       root.dataset.theme = theme;
-      document.querySelectorAll("[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
-      document.querySelectorAll("[data-theme]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.theme === theme)); });
-      const mainColor = theme === "violet" ? (mode === "dark" ? "#D0BCFF" : "#6750A4") : (theme === "blue" ? (mode === "dark" ? "#9ECAFF" : "#0061A4") : (theme === "teal" ? (mode === "dark" ? "#4CDAC8" : "#006A60") : (mode === "dark" ? "#FFB1C6" : "#9C4057")));
+      document.querySelectorAll(".segment-button[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
+      document.querySelectorAll(".color-option[data-theme]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.theme === theme)); });
+      const mainColor = theme === "violet" ? (effectiveMode === "dark" ? "#D0BCFF" : "#6750A4") : (theme === "blue" ? (effectiveMode === "dark" ? "#9ECAFF" : "#0061A4") : (theme === "teal" ? (effectiveMode === "dark" ? "#4CDAC8" : "#006A60") : (effectiveMode === "dark" ? "#FFB1C6" : "#9C4057")));
       document.querySelector('meta[name="theme-color"]').setAttribute("content", mainColor);
-      try { localStorage.setItem("classe-preferences", JSON.stringify({mode:mode, theme:theme})); } catch (error) {}
+      try { localStorage.setItem("classe-preferences", JSON.stringify({mode:mode, theme:theme, version:2})); } catch (error) {}
       if (announce) showToast("Preferenze aggiornate");
     }
 
@@ -1052,7 +1060,7 @@
     });
     document.querySelector(".color-options").addEventListener("click", function(event) {
       const button = event.target.closest("[data-theme]");
-      if (button) applyPreferences(root.dataset.mode, button.dataset.theme, true);
+      if (button) applyPreferences(selectedMode, button.dataset.theme, true);
     });
     settingsDialog.addEventListener("close", function() {
       if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
@@ -1060,6 +1068,9 @@
 
     const preferences = readPreferences();
     applyPreferences(preferences.mode, preferences.theme, false);
+    systemColorScheme.addEventListener("change", function() {
+      if (selectedMode === "auto") applyPreferences("auto", root.dataset.theme, false);
+    });
     renderToday();
     loadClassCalendars();
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
