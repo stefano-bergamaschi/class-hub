@@ -724,6 +724,7 @@
     let completedTasks = new Set();
     try { completedTasks = new Set(JSON.parse(localStorage.getItem("classe-completed-tasks") || "[]")); } catch (error) { completedTasks = new Set(); }
     let activeEventId = null;
+    let eventHistoryOpen = false;
     let activeTab = "today";
     let lastFocusedElement = null;
     let toastTimer = 0;
@@ -846,6 +847,10 @@
       if (!e) return;
       lastFocusedElement = document.activeElement;
       activeEventId = e.id;
+      try {
+        history.pushState({classHubEvent:e.id}, "", location.href);
+        eventHistoryOpen = true;
+      } catch (error) { eventHistoryOpen = false; }
       const category = document.getElementById("detailCategory");
       category.className = "detail-category" + (e.kind === "assessment" ? " assessment" : "");
       category.innerHTML = icon(e.kind === "lesson" ? "menu_book" : (e.kind === "assessment" ? "quiz" : "campaign")) + escapeHtml(kindNames[e.kind]);
@@ -872,8 +877,10 @@
       document.body.style.overflow = "hidden";
       document.getElementById("detailBack").focus();
     }
-    function closeEvent() {
+    function closeEvent(fromHistory) {
       if (eventPage.hidden) return;
+      if (eventHistoryOpen && !fromHistory) history.back();
+      eventHistoryOpen = false;
       eventPage.hidden = true;
       document.getElementById("appShell").inert = false;
       document.getElementById("appShell").removeAttribute("aria-hidden");
@@ -1011,6 +1018,9 @@
     document.addEventListener("click", function(event) {
       const button = event.target.closest("[data-event-id]");
       if (button) openEvent(button.dataset.eventId);
+    });
+    window.addEventListener("popstate", function() {
+      if (!eventPage.hidden) closeEvent(true);
     });
     document.getElementById("detailBack").addEventListener("click", closeEvent);
     document.getElementById("taskCompletionButton").addEventListener("click", function() {
