@@ -463,21 +463,13 @@
     .task-completion-button:hover { box-shadow:var(--md-sys-elevation-1); }
     .task-completion-button .material-symbols-outlined { font-size:20px; }
 
-    dialog.settings-sheet {
-      position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; width: min(440px, 100vw);
-      height: 100dvh; max-height: 100dvh; max-width: none; border: 0;
-      border-radius: 28px 0 0 28px; background: var(--md-sys-color-surface-container-high);
-      color: var(--md-sys-color-on-surface); box-shadow: var(--md-sys-elevation-2);
-      overflow-y: auto; overscroll-behavior: contain;
-    }
-    dialog.settings-sheet::backdrop { background: rgba(15, 13, 19, .34); backdrop-filter: blur(2px); }
-    .settings-head {
+    .settings-panel { width: 100%; }    .settings-head {
       position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
       min-height: 72px; padding: 0 20px 0 28px; background: var(--md-sys-color-surface-container-high);
       border-bottom: 1px solid var(--md-sys-color-outline-variant);
     }
     .settings-head h2 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.3px; }
-    .settings-body { padding: 25px 24px 32px; }
+    .settings-body { width: min(100%, 760px); margin: 0 auto; padding: 25px 24px 32px; border-radius: var(--md-sys-shape-corner-xl); background: var(--md-sys-color-surface-container-low); }
     .settings-section { padding: 0 0 25px; margin: 0 0 24px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
     .settings-section:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
     .settings-section h3 { margin: 0 0 7px; font-size: 16px; font-weight: 650; }
@@ -558,7 +550,7 @@
       .detail-description p { font-size: 16px; }
       dialog.settings-sheet { border-radius: 0; width: 100vw; }
       .settings-head { min-height: 64px; padding-left: 20px; }
-      .settings-body { padding: 22px 20px calc(28px + env(safe-area-inset-bottom)); }
+      .settings-body { padding: 22px 20px; }
     }
     /* Responsive Material 3 navigation and settings dock */
     .app-shell { padding-left: 104px; }
@@ -575,9 +567,15 @@
       box-shadow: var(--md-sys-elevation-2); backdrop-filter: blur(18px);
     }
     .navigation-settings {
+      width: 64px; height: 64px; flex: 0 0 64px; display: inline-flex; align-items: center; justify-content: center;
+      gap: 0; padding: 0; border-radius: var(--md-sys-shape-corner-full);
       background: color-mix(in srgb, var(--md-sys-color-surface-container) 94%, transparent);
       box-shadow: var(--md-sys-elevation-2); backdrop-filter: blur(18px);
+      transition: width 180ms ease, flex-basis 180ms ease, gap 180ms ease, padding 180ms ease, background 180ms ease;
     }
+    .navigation-settings-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 14px; font-weight: 600; transition: max-width 180ms ease, opacity 140ms ease; }
+    .navigation-settings[aria-pressed="true"] { width: auto; flex-basis: auto; gap: 9px; padding: 0 18px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .navigation-settings[aria-pressed="true"] .navigation-settings-label { max-width: 100px; opacity: 1; }
     .tab-button {
       width: 70px; min-width: 70px; height: 46px; flex-direction: column; justify-content: center; gap: 0;
       padding: 7px 3px; border-radius: var(--md-sys-shape-corner-full); font-size: 12px;
@@ -607,7 +605,7 @@
         width: max-content; max-width: calc(100vw - 80px); height: 64px; flex-direction: row; justify-content: center; align-items: center;
         padding: 6px; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant);
       }
-      .navigation-settings { flex: 0 0 48px; }
+      .navigation-settings { width: 64px; height: 64px; flex: 0 0 64px; }
       .tab-button { width: auto; min-width: 0; height: 50px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 14px; font-size: 13px; transition: gap 180ms ease, padding 180ms ease, background 180ms ease, color 180ms ease; }
       .tab-button[aria-selected="true"] { height: 50px; gap: 7px; padding: 0 16px; }
       main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
@@ -651,8 +649,8 @@
           <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span>Calendario</span>
         </button>
         </nav>
-        <button class="icon-button navigation-settings" id="settingsButton" type="button" aria-label="Apri impostazioni" title="Impostazioni">
-          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+        <button class="icon-button navigation-settings" id="settingsButton" type="button" aria-label="Impostazioni" aria-controls="settingsPanel" aria-pressed="false" title="Impostazioni">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span><span class="navigation-settings-label">Impostazioni</span>
         </button>
       </div>
 
@@ -699,30 +697,9 @@
         </section>
         <div class="calendar-list" id="calendarList" aria-live="polite"></div>
       </section>
-    </main>
-    <footer class="app-footer">Agenda della classe</footer>
-  </div>
-
-  <section class="event-page" id="eventPage" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
-    <header class="event-page-bar">
-      <button class="icon-button" id="detailBack" type="button" aria-label="Torna indietro">
-        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-      </button><span class="event-page-bar-title">Dettaglio evento</span>
-    </header>
-    <div class="event-detail-content">
-      <div class="detail-heading-line"><span class="detail-category" id="detailCategory"></span><div class="detail-date-line" id="detailDate"></div></div>
-      <h1 id="detailTitle"></h1>
-      <section class="detail-description" id="detailDescription"><p id="detailDescriptionText"></p></section>
-      <div class="task-completion-row"><button class="task-completion-button" id="taskCompletionButton" type="button" hidden></button></div>
-    </div>
-  </section>
-
-  <dialog class="settings-sheet" id="settingsDialog" aria-labelledby="settingsTitle">
-    <div class="settings-head">
-      <h2 id="settingsTitle">Impostazioni</h2>
-      <button class="icon-button" id="settingsClose" type="button" aria-label="Chiudi impostazioni">
-        <span class="material-symbols-outlined" aria-hidden="true">close</span>
-      </button>
+  <section class="settings-panel" id="settingsPanel" role="region" aria-labelledby="settingsTitle" hidden>
+    <div class="page-header">
+      <div><h1 id="settingsTitle">Impostazioni</h1><p class="page-description">Personalizza l’aspetto dell’agenda.</p></div>
     </div>
     <div class="settings-body">
       <section class="settings-section" aria-labelledby="themeHeading">
@@ -742,7 +719,25 @@
       </section>
       <p class="settings-saved">Le preferenze vengono salvate su questo dispositivo.</p>
     </div>
-  </dialog>
+  </section>
+    </main>
+    <footer class="app-footer">Agenda della classe</footer>
+  </div>
+
+  <section class="event-page" id="eventPage" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+    <header class="event-page-bar">
+      <button class="icon-button" id="detailBack" type="button" aria-label="Torna indietro">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button><span class="event-page-bar-title">Dettaglio evento</span>
+    </header>
+    <div class="event-detail-content">
+      <div class="detail-heading-line"><span class="detail-category" id="detailCategory"></span><div class="detail-date-line" id="detailDate"></div></div>
+      <h1 id="detailTitle"></h1>
+      <section class="detail-description" id="detailDescription"><p id="detailDescriptionText"></p></section>
+      <div class="task-completion-row"><button class="task-completion-button" id="taskCompletionButton" type="button" hidden></button></div>
+    </div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -781,8 +776,9 @@
     const calendarTab = document.getElementById("calendarTab");
     const todayPanel = document.getElementById("todayPanel");
     const calendarPanel = document.getElementById("calendarPanel");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const settingsButton = document.getElementById("settingsButton");
     const eventPage = document.getElementById("eventPage");
-    const settingsDialog = document.getElementById("settingsDialog");
 
     function icon(name, className) {
       return '<span class="material-symbols-outlined ' + (className || '') + '" aria-hidden="true">' + name + '</span>';
@@ -1028,14 +1024,18 @@
     function activateTab(name, shouldFocus) {
       activeTab = name;
       const isToday = name === "today";
+      const isCalendar = name === "calendar";
+      const isSettings = name === "settings";
       todayTab.setAttribute("aria-selected", String(isToday));
       todayTab.tabIndex = isToday ? 0 : -1;
-      calendarTab.setAttribute("aria-selected", String(!isToday));
-      calendarTab.tabIndex = isToday ? -1 : 0;
+      calendarTab.setAttribute("aria-selected", String(isCalendar));
+      calendarTab.tabIndex = isCalendar ? 0 : -1;
+      settingsButton.setAttribute("aria-pressed", String(isSettings));
       todayPanel.hidden = !isToday;
-      calendarPanel.hidden = isToday;
-      if (!isToday) renderCalendar();
-      if (shouldFocus) (isToday ? todayTab : calendarTab).focus();
+      calendarPanel.hidden = !isCalendar;
+      settingsPanel.hidden = !isSettings;
+      if (isCalendar) renderCalendar();
+      if (shouldFocus) (isToday ? todayTab : (isCalendar ? calendarTab : settingsButton)).focus();
       window.scrollTo({top:0, behavior:"smooth"});
     }
     function showToast(message) {
@@ -1174,13 +1174,7 @@
       button.setAttribute("aria-pressed", String(completed));
     });
     document.addEventListener("keydown", function(event) { if (event.key === "Escape" && !eventPage.hidden) closeEvent(); });
-    document.getElementById("settingsButton").addEventListener("click", function(event) {
-      lastFocusedElement = event.currentTarget;
-      settingsDialog.showModal();
-      document.getElementById("settingsClose").focus();
-    });
-    document.getElementById("settingsClose").addEventListener("click", function() { settingsDialog.close(); });
-    settingsDialog.addEventListener("click", function(event) { if (event.target === settingsDialog) settingsDialog.close(); });
+    settingsButton.addEventListener("click", function() { activateTab("settings", false); });
     document.querySelector(".segmented-control").addEventListener("click", function(event) {
       const button = event.target.closest("[data-mode]");
       if (button) applyPreferences(button.dataset.mode, selectedThemeSeed, true);
@@ -1191,10 +1185,7 @@
     document.getElementById("themeHue").addEventListener("change", function(event) {
       applyPreferences(selectedMode, colorForHue(event.currentTarget.value), true);
     });
-    settingsDialog.addEventListener("close", function() {
-      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
-    });
-
+ 
     const preferences = readPreferences();
     applyPreferences(preferences.mode, preferences.seed, false);
     systemColorScheme.addEventListener("change", function() {
