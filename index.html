@@ -1033,7 +1033,7 @@
         const generatedTheme = materialColors.themeFromSourceColor(materialColors.argbFromHex(seedColor));
         materialColors.applyTheme(generatedTheme, {target:root, dark:modeName === "dark"});
       };
-      applyPreferences(selectedMode, root.dataset.theme, false);
+      applyPreferences(selectedMode, selectedThemeSeed, false);
     }).catch(function() {});
     function applyPreferences(mode, seed, announce) {
       selectedMode = mode;
