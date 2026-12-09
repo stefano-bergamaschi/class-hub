@@ -247,7 +247,10 @@
     .holiday-countdown-copy { min-width: 0; display: grid; gap: 2px; }
     .holiday-countdown-caption { color: var(--md-sys-color-on-surface-variant); font-size: 10px; line-height: 1.15; }
     .holiday-countdown-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; line-height: 1.2; }
-    .holiday-countdown-time { padding: 8px 10px; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .holiday-countdown-units { display: grid; grid-template-columns: repeat(3, 48px); gap: 5px; }
+    .holiday-countdown-unit { aspect-ratio: 1; display: grid; align-content: center; justify-items: center; gap: 2px; border-radius: var(--md-sys-shape-corner-sm); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-variant-numeric: tabular-nums; }
+    .holiday-countdown-unit strong { font-size: 15px; line-height: 1; }
+    .holiday-countdown-unit small { font-size: 9px; line-height: 1; text-transform: uppercase; letter-spacing: .3px; }
     .icon-button {
       width: 48px; height: 48px; display: inline-grid; place-items: center; flex: 0 0 auto;
       border: 0; border-radius: var(--md-sys-shape-corner-full);
@@ -577,7 +580,9 @@
       .top-app-bar { grid-template-columns: minmax(0, 1fr) auto; min-height: 120px; padding: 8px 16px; }
       .holiday-countdown { width: 100%; max-width: 480px; min-height: 46px; gap: 8px; padding: 5px 10px; }
       .holiday-countdown-name { font-size: 12px; }
-      .holiday-countdown-time { padding: 7px 8px; font-size: 12px; }
+      .holiday-countdown-units { grid-template-columns: repeat(3, 44px); gap: 4px; }
+      .holiday-countdown-unit strong { font-size: 14px; }
+      .holiday-countdown-unit small { font-size: 8px; }
       .primary-tabs {
         top: auto; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
         width: max-content; max-width: calc(100vw - 24px); height: 64px; flex-direction: row; justify-content: center; align-items: center;
@@ -607,7 +612,11 @@
       <div class="holiday-countdown" id="holidayCountdown" role="timer" aria-live="off" aria-label="Conto alla rovescia per le prossime vacanze">
         <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
         <span class="holiday-countdown-copy"><span class="holiday-countdown-caption">Prossime vacanze</span><strong class="holiday-countdown-name" id="holidayCountdownName">Vacanze di Natale</strong></span>
-        <span class="holiday-countdown-time" id="holidayCountdownTime">--g --:--:--</span>
+        <span class="holiday-countdown-units" aria-hidden="true">
+          <span class="holiday-countdown-unit"><strong id="holidayCountdownHours">--</strong><small>ore</small></span>
+          <span class="holiday-countdown-unit"><strong id="holidayCountdownMinutes">--</strong><small>min</small></span>
+          <span class="holiday-countdown-unit"><strong id="holidayCountdownSeconds">--</strong><small>sec</small></span>
+        </span>
       </div>
       <div class="app-actions">
         <button class="icon-button" id="settingsButton" type="button" aria-label="Apri impostazioni" title="Impostazioni">
@@ -1185,15 +1194,13 @@
       document.getElementById("holidayCountdownName").textContent = nextBreak.name;
       countdown.setAttribute("aria-label", "Conto alla rovescia per " + nextBreak.name);
       const totalSeconds = Math.max(0, Math.floor((Date.parse(nextBreak.start) - now) / 1000));
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const hours = Math.floor(totalSeconds / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
-      document.getElementById("holidayCountdownTime").textContent =
-        String(days).padStart(2, "0") + "g " +
-        String(hours).padStart(2, "0") + ":" +
-        String(minutes).padStart(2, "0") + ":" +
-        String(seconds).padStart(2, "0");
+      document.getElementById("holidayCountdownHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("holidayCountdownMinutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("holidayCountdownSeconds").textContent = String(seconds).padStart(2, "0");
+      countdown.setAttribute("aria-label", "Mancano " + hours + " ore, " + minutes + " minuti e " + seconds + " secondi alle " + nextBreak.name);
     }
     updateHolidayCountdown();
     window.setInterval(updateHolidayCountdown, 1000);
