@@ -1018,8 +1018,17 @@
       const button = event.target.closest("[data-filter]");
       if (!button) return;
       const kind = button.dataset.filter;
-      if (activeFilters.has(kind)) activeFilters.delete(kind); else activeFilters.add(kind);
-      button.setAttribute("aria-pressed", String(activeFilters.has(kind)));
+      if (kind === "subject" || kind === "homework") {
+        const enablePair = !activeFilters.has(kind);
+        ["subject","homework"].forEach(function(filter) {
+          if (enablePair) activeFilters.add(filter); else activeFilters.delete(filter);
+        });
+      } else {
+        if (activeFilters.has(kind)) activeFilters.delete(kind); else activeFilters.add(kind);
+      }
+      document.querySelectorAll("[data-filter]").forEach(function(filterButton) {
+        filterButton.setAttribute("aria-pressed", String(activeFilters.has(filterButton.dataset.filter)));
+      });
       renderCalendar();
     });
     document.addEventListener("click", function(event) {
