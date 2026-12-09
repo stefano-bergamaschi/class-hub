@@ -566,17 +566,21 @@
       border-radius: var(--md-sys-shape-corner-full); background: color-mix(in srgb, var(--md-sys-color-surface-container) 94%, transparent);
       box-shadow: var(--md-sys-elevation-2); backdrop-filter: blur(18px);
     }
+    .settings-dock {
+      width: 88px; display: flex; justify-content: center; padding: 8px; border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-sys-shape-corner-full); background: color-mix(in srgb, var(--md-sys-color-surface-container) 94%, transparent);
+      box-shadow: var(--md-sys-elevation-2); backdrop-filter: blur(18px);
+    }
     .navigation-settings {
       width: 70px; height: 46px; flex: 0 0 70px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 0; padding: 7px 3px; border-radius: var(--md-sys-shape-corner-full); color: var(--md-sys-color-on-surface-variant);
-      background: color-mix(in srgb, var(--md-sys-color-surface-container) 94%, transparent);
-      box-shadow: var(--md-sys-elevation-2); backdrop-filter: blur(18px);
-      transition: height 180ms ease, gap 180ms ease, padding 180ms ease, background 180ms ease, color 180ms ease;
+      gap: 0; padding: 7px 3px; border: 0; border-radius: var(--md-sys-shape-corner-full); color: var(--md-sys-color-on-surface-variant);
+      background: transparent; box-shadow: none; transition: height 180ms ease, gap 180ms ease, background 180ms ease, color 180ms ease;
     }
-    .navigation-settings .material-symbols-outlined { font-size: 20px; }
-    .navigation-settings-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 12px; font-weight: 600; transition: max-width 180ms ease, opacity 140ms ease; }
-    .navigation-settings[aria-pressed="true"] { height: 66px; gap: 5px; padding: 7px 3px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-    .navigation-settings[aria-pressed="true"] .navigation-settings-label { max-width: 70px; opacity: 1; }
+    .navigation-settings .material-symbols-outlined { display: none; font-size: 20px; }
+    .navigation-settings-label { max-width: 70px; overflow: hidden; opacity: 1; white-space: nowrap; font-size: 11px; font-weight: 600; transition: max-width 180ms ease, opacity 140ms ease; }
+    .navigation-settings[aria-pressed="true"] { height: 66px; gap: 5px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .navigation-settings[aria-pressed="true"] .material-symbols-outlined { display: inline-block; }
+    .navigation-settings[aria-pressed="true"] .navigation-settings-label { max-width: 70px; }
     .tab-button {
       width: 70px; min-width: 70px; height: 46px; flex-direction: column; justify-content: center; gap: 0;
       padding: 7px 3px; border-radius: var(--md-sys-shape-corner-full); font-size: 12px;
@@ -606,8 +610,11 @@
         width: max-content; max-width: calc(100vw - 80px); height: 64px; flex-direction: row; justify-content: center; align-items: center;
         padding: 6px; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant);
       }
-      .navigation-settings { width: 64px; height: 64px; flex: 0 0 64px; flex-direction: row; gap: 0; padding: 0; }
-      .navigation-settings[aria-pressed="true"] { width: auto; flex-basis: auto; gap: 7px; padding: 0 16px; }
+      .settings-dock { width: max-content; max-width: calc(100vw - 80px); height: 64px; align-items: center; padding: 6px; gap: 4px; }
+      .navigation-settings { width: auto; min-width: 0; height: 50px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 14px; }
+      .navigation-settings .material-symbols-outlined { font-size: 20px; }
+      .navigation-settings-label { max-width: 100px; font-size: 13px; }
+      .navigation-settings[aria-pressed="true"] { height: 50px; gap: 7px; padding: 0 16px; }
       .navigation-settings[aria-pressed="true"] .navigation-settings-label { max-width: 100px; }
       .tab-button { width: auto; min-width: 0; height: 50px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 14px; font-size: 13px; transition: gap 180ms ease, padding 180ms ease, background 180ms ease, color 180ms ease; }
       .tab-button[aria-selected="true"] { height: 50px; gap: 7px; padding: 0 16px; }
@@ -652,9 +659,11 @@
           <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span>Calendario</span>
         </button>
         </nav>
-        <button class="icon-button navigation-settings" id="settingsButton" type="button" aria-label="Impostazioni" aria-controls="settingsPanel" aria-pressed="false" title="Impostazioni">
-          <span class="material-symbols-outlined" aria-hidden="true">settings</span><span class="navigation-settings-label">Impostazioni</span>
-        </button>
+        <div class="settings-dock">
+          <button class="icon-button navigation-settings" id="settingsButton" type="button" aria-label="Impostazioni" aria-controls="settingsPanel" aria-pressed="false" title="Impostazioni">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span><span class="navigation-settings-label">Impostazioni</span>
+          </button>
+        </div>
       </div>
 
     <main id="main">
