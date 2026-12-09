@@ -622,6 +622,41 @@
       .app-footer { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
       .toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
     }
+    :root { --motion-standard: cubic-bezier(.2,.8,.2,1); }
+    body, .top-app-bar, .content-surface, .event-list, .settings-body, .settings-head, .filters-area,
+    .calendar-empty, .settings-dock, .primary-tabs, .side-card, .detail-category, .soft-icon,
+    .event-glyph, .date-pill, .holiday-countdown, .holiday-countdown-unit {
+      transition-property: background-color, color, border-color, box-shadow;
+      transition-duration: 180ms; transition-timing-function: var(--motion-standard);
+    }
+    .tab-button, .navigation-settings, .icon-button, .lesson-item, .event-row, .filter-chip,
+    .segment-button, .text-button, .side-card-button, .task-completion-button {
+      transition-timing-function: var(--motion-standard);
+    }
+    #todayPanel:not([hidden]), #calendarPanel:not([hidden]), #settingsPanel:not([hidden]) {
+      animation: panel-enter 210ms var(--motion-standard) both;
+    }
+    .date-group, .side-card { animation: content-enter 200ms var(--motion-standard) both; }
+    .date-group:nth-child(2), .side-card:nth-child(2) { animation-delay: 18ms; }
+    .date-group:nth-child(3), .side-card:nth-child(3) { animation-delay: 36ms; }
+    .lesson-item, .event-row { animation: content-enter 190ms var(--motion-standard) both; }
+    .lesson-item:nth-child(2), .event-row:nth-child(2) { animation-delay: 16ms; }
+    .lesson-item:nth-child(3), .event-row:nth-child(3) { animation-delay: 32ms; }
+    .lesson-item:nth-child(4), .event-row:nth-child(4) { animation-delay: 48ms; }
+    .filter-chip, .segment-button, .text-button, .task-completion-button { transition: transform 150ms var(--motion-standard), background-color 160ms var(--motion-standard), color 160ms var(--motion-standard), border-color 160ms var(--motion-standard), box-shadow 160ms var(--motion-standard); }
+    .side-card-button { transition: transform 150ms var(--motion-standard); }
+    .event-row { transition: background 160ms var(--motion-standard), transform 150ms var(--motion-standard); }
+    .lesson-item { transition: background 160ms var(--motion-standard), transform 150ms var(--motion-standard); }
+    .filter-chip:hover, .segment-button:hover, .text-button:hover, .task-completion-button:hover { transform: translateY(-1px); }
+    .side-card-button:hover { transform: translateX(2px); }
+    .event-row:active, .side-card-button:active, .filter-chip:active, .segment-button:active,
+    .text-button:active, .task-completion-button:active { transform: scale(.98); }
+    #todayPanel:not([hidden]), #calendarPanel:not([hidden]), #settingsPanel:not([hidden]) { will-change: opacity, transform; }
+    .event-page.closing { animation: page-out 150ms var(--motion-standard) both; }
+    .task-description, .detail-description p, .task-completion-button { transition: opacity 160ms var(--motion-standard), color 160ms var(--motion-standard), background-color 160ms var(--motion-standard), box-shadow 160ms var(--motion-standard); }
+    @keyframes panel-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes content-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes page-out { to { opacity: 0; transform: translateY(6px); } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
@@ -779,6 +814,7 @@
     try { completedTasks = new Set(JSON.parse(localStorage.getItem("classe-completed-tasks") || "[]")); } catch (error) { completedTasks = new Set(); }
     let activeEventId = null;
     let eventHistoryOpen = false;
+    let eventClosing = false;
     let activeTab = "today";
     let lastFocusedElement = null;
     let toastTimer = 0;
@@ -912,6 +948,8 @@
       if (!e) return;
       lastFocusedElement = document.activeElement;
       activeEventId = e.id;
+      eventClosing = false;
+      eventPage.classList.remove("closing");
       try {
         history.pushState({classHubEvent:e.id}, "", location.href);
         eventHistoryOpen = true;
@@ -942,15 +980,22 @@
       document.getElementById("detailBack").focus();
     }
     function closeEvent(fromHistory) {
-      if (eventPage.hidden) return;
+      if (eventPage.hidden || eventClosing) return;
       if (eventHistoryOpen && !fromHistory) history.back();
       eventHistoryOpen = false;
+      eventClosing = true;
+      eventPage.classList.add("closing");
+    }
+    eventPage.addEventListener("animationend", function(event) {
+      if (event.animationName !== "page-out" || !eventClosing) return;
       eventPage.hidden = true;
+      eventPage.classList.remove("closing");
+      eventClosing = false;
       document.getElementById("appShell").inert = false;
       document.getElementById("appShell").removeAttribute("aria-hidden");
       document.body.style.overflow = "";
       if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
-    }
+    });
     function sideCard(items, label, glyph, klass, emptyMessage) {
       const heading = '<div class="side-card-head"><span class="side-card-label">' + icon(glyph) + label + '</span></div>';
       if (!items.length) return '<div class="side-card ' + klass + '">' + heading + '<p class="side-card-detail">' + emptyMessage + '</p></div>';
