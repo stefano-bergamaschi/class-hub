@@ -764,6 +764,13 @@
       const date = Object.fromEntries(parts.filter(function(part) { return part.type !== "literal"; }).map(function(part) { return [part.type, part.value]; }));
       return date.year + "-" + date.month + "-" + date.day;
     }
+    function eventIsNotFinished(e, now) {
+      const currentTime = now || new Date();
+      if (e.endDateTime) return Date.parse(e.endDateTime) > currentTime.getTime();
+      if (e.endDate) return e.endDate > todayISO();
+      if (e.startDateTime) return Date.parse(e.startDateTime) > currentTime.getTime();
+      return e.date >= todayISO();
+    }
     function cleanDescription(value) {
       const parsed = new DOMParser().parseFromString(String(value || ""), "text/html");
       return (parsed.body.textContent || "").replace(/\u00a0/g, " ").replace(/\r\n/g, "\n").trim();
@@ -778,6 +785,9 @@
       return {
         id:type + ":" + item.id,
         date:eventDate(item),
+        startDateTime:item.start && item.start.dateTime || "",
+        endDate:item.end && item.end.date || "",
+        endDateTime:item.end && item.end.dateTime || "",
         kind:type === "lesson" ? "lesson" : (type === "assessment" ? "assessment" : "notice"),
         title:parsedExam ? parsedExam.kind + " · " + parsedExam.title : (item.summary || (type === "lesson" ? "Materia" : type === "notice" ? "Avviso" : "Verifica")),
         description:cleanDescription(item.description),
@@ -942,13 +952,13 @@
       nextWeekEndDate.setUTCDate(nextWeekEndDate.getUTCDate() + 7);
       const nextWeekStart = nextWeekStartDate.toISOString().slice(0, 10);
       const nextWeekEnd = nextWeekEndDate.toISOString().slice(0, 10);
-      const nextWeekAssessments = events.filter(function(e) { return e.kind === "assessment" && e.date >= nextWeekStart && e.date < nextWeekEnd; });
-      const nextWeekNotices = events.filter(function(e) { return e.kind === "notice" && e.date >= nextWeekStart && e.date < nextWeekEnd; });
+      const nextWeekAssessments = events.filter(function(e) { return e.kind === "assessment" && e.date >= nextWeekStart && e.date < nextWeekEnd && eventIsNotFinished(e); }).slice(0, 3);
+      const nextWeekNotices = events.filter(function(e) { return e.kind === "notice" && e.date >= nextWeekStart && e.date < nextWeekEnd && eventIsNotFinished(e); }).slice(0, 3);
       document.getElementById("assessmentPreview").innerHTML = sideCard(nextWeekAssessments, "Verifiche · settimana prossima", "quiz", "assessment-card", "Nessuna verifica la prossima settimana.");
       document.getElementById("noticePreview").innerHTML = sideCard(nextWeekNotices, "Avvisi · settimana prossima", "campaign", "notice-card", "Nessun avviso la prossima settimana.");
     }
     function renderCalendar() {
-      const today = todayISO();
+      const now = new Date();
       const list = document.getElementById("calendarList");
       if (!calendarReady) {
         list.innerHTML = calendarFailed ? '<p class="empty-note" role="alert">Impossibile caricare i calendari. <button class="text-button" type="button" data-retry-calendars>Riprova</button></p>' : '<p class="empty-note" role="status">Sto caricando i calendari…</p>';
@@ -957,7 +967,7 @@
       const showSubjects = activeFilters.has("subject");
       const showHomework = activeFilters.has("homework");
       const visible = events.filter(function(e) {
-        if (e.date < today) return false;
+        if (!eventIsNotFinished(e, now)) return false;
         if (e.kind === "lesson") return showSubjects || (showHomework && Boolean(e.description));
         return activeFilters.has(e.kind);
       }).sort(function(a,b) { return a.date.localeCompare(b.date); });
