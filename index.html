@@ -243,7 +243,7 @@
       font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
     }
     .tab-button:hover { color: var(--md-sys-color-primary); }
-    .app-actions { display: flex; justify-content: flex-end; align-items: center; }
+    .home-greeting { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .holiday-countdown {
       min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px;
       padding: 4px 8px 4px 12px;
@@ -560,14 +560,22 @@
       .settings-head { min-height: 64px; padding-left: 20px; }
       .settings-body { padding: 22px 20px calc(28px + env(safe-area-inset-bottom)); }
     }
-    /* Responsive Material 3 navigation pill */
+    /* Responsive Material 3 navigation and settings dock */
     .app-shell { padding-left: 104px; }
-    .top-app-bar { grid-template-columns: minmax(0, 1fr) auto auto; gap: 20px; }
-    .primary-tabs {
+    .top-app-bar { grid-template-columns: minmax(0, 1fr) auto; gap: 20px; }
+    .nav-dock {
       position: fixed; z-index: 30; left: 12px; top: 50%; transform: translateY(-50%);
-      width: 88px; height: auto; min-width: 0; flex-direction: column; justify-content: center; align-items: stretch;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .primary-tabs {
+      position: static; transform: none; width: 88px; height: auto; min-width: 0;
+      flex-direction: column; justify-content: center; align-items: stretch;
       padding: 8px; gap: 6px; border: 1px solid var(--md-sys-color-outline-variant);
       border-radius: var(--md-sys-shape-corner-full); background: color-mix(in srgb, var(--md-sys-color-surface-container) 94%, transparent);
+      box-shadow: var(--md-sys-elevation-2); backdrop-filter: blur(18px);
+    }
+    .navigation-settings {
+      background: color-mix(in srgb, var(--md-sys-color-surface-container) 94%, transparent);
       box-shadow: var(--md-sys-elevation-2); backdrop-filter: blur(18px);
     }
     .tab-button {
@@ -579,29 +587,32 @@
     .tab-button[aria-selected="true"] { height: 66px; gap: 5px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
     @media (max-width: 820px) {
       .app-shell { padding-left: 96px; }
-      .top-app-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; min-height: 120px; gap: 6px 12px; padding: 8px 20px; }
+      .top-app-bar { min-height: 76px; gap: 12px; padding: 0 20px; }
       .brand { grid-column: 1; grid-row: 1; padding-top: 0; }
-      .app-actions { grid-column: 2; grid-row: 1; }
-      .holiday-countdown { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+      .holiday-countdown { grid-column: 2; grid-row: 1; }
+      .nav-dock { left: 10px; }
     }
     @media (max-width: 640px) {
       .app-shell { padding-left: 0; }
-      .top-app-bar { grid-template-columns: minmax(0, 1fr) auto; min-height: 120px; padding: 8px 16px; }
-      .holiday-countdown { min-height: 44px; gap: 5px; padding: 3px 6px 3px 9px; }
+      .top-app-bar { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 112px; gap: 6px; padding: 8px 16px; }
+      .brand { grid-column: 1; grid-row: 1; }
+      .holiday-countdown { grid-column: 1; grid-row: 2; justify-self: center; min-height: 44px; gap: 5px; padding: 3px 6px 3px 9px; }
       .holiday-countdown-copy { max-width: 84px; }
       .holiday-countdown-unit { width: 34px; height: 34px; }
       .holiday-countdown-unit strong { font-size: 13px; }
       .date-pill { min-height: 44px; padding: 0 12px; gap: 7px; font-size: 12px; }
+      .home-greeting { flex-wrap: wrap; gap: 6px 12px; }
+      .nav-dock { top: auto; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); flex-direction: row; gap: 8px; max-width: calc(100vw - 16px); }
       .primary-tabs {
-        top: auto; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-        width: max-content; max-width: calc(100vw - 24px); height: 64px; flex-direction: row; justify-content: center; align-items: center;
+        width: max-content; max-width: calc(100vw - 80px); height: 64px; flex-direction: row; justify-content: center; align-items: center;
         padding: 6px; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant);
       }
+      .navigation-settings { flex: 0 0 48px; }
       .tab-button { width: auto; min-width: 0; height: 50px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 14px; font-size: 13px; transition: gap 180ms ease, padding 180ms ease, background 180ms ease, color 180ms ease; }
       .tab-button[aria-selected="true"] { height: 50px; gap: 7px; padding: 0 16px; }
-      main { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
-      .app-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-      .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+      main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+      .app-footer { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+      .toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -629,31 +640,30 @@
                 <span class="holiday-countdown-unit"><strong id="holidayCountdownSeconds">--</strong></span>
               </span>
             </div>
-      <div class="app-actions">
-        <button class="icon-button" id="settingsButton" type="button" aria-label="Apri impostazioni" title="Impostazioni">
-          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
-        </button>
-      </div>
     </header>
 
-      <nav class="primary-tabs" role="tablist" aria-label="Sezioni principali">
+      <div class="nav-dock">
+        <nav class="primary-tabs" role="tablist" aria-label="Sezioni principali">
         <button class="tab-button" id="todayTab" type="button" role="tab" aria-selected="true" aria-controls="todayPanel" tabindex="0">
           <span class="material-symbols-outlined" aria-hidden="true">today</span><span>Home</span>
         </button>
         <button class="tab-button" id="calendarTab" type="button" role="tab" aria-selected="false" aria-controls="calendarPanel" tabindex="-1">
           <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span>Calendario</span>
         </button>
-      </nav>
+        </nav>
+        <button class="icon-button navigation-settings" id="settingsButton" type="button" aria-label="Apri impostazioni" title="Impostazioni">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+        </button>
+      </div>
 
     <main id="main">
       <section id="todayPanel" role="tabpanel" aria-labelledby="todayTab">
         <div class="page-header">
           <div>
             
-            <h1>Buongiorno</h1>
+            <div class="home-greeting"><h1>Buongiorno</h1><div class="date-pill" id="todayDatePill"></div></div>
             <p class="page-description">Le prossime lezioni e le cose da ricordare, in un colpo d’occhio.</p>
           </div>
-          <div class="date-pill" id="todayDatePill"></div>
         </div>
         <div class="overview-grid">
           <section class="content-surface" aria-labelledby="lessonsHeading">
