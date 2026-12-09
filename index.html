@@ -1018,6 +1018,15 @@
     }
     const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     let selectedMode = "auto";
+    let applyMaterialColors = null;
+    import("https://cdn.jsdelivr.net/npm/@material/material-color-utilities@0.4.0/+esm").then(function(materialColors) {
+      const seeds = {violet:"#6750A4", blue:"#0061A4", teal:"#006A60", rose:"#9C4057"};
+      applyMaterialColors = function(themeName, modeName) {
+        const generatedTheme = materialColors.themeFromSourceColor(materialColors.argbFromHex(seeds[themeName] || seeds.violet));
+        materialColors.applyTheme(generatedTheme, {target:root, dark:modeName === "dark"});
+      };
+      applyPreferences(selectedMode, root.dataset.theme, false);
+    }).catch(function() {});
     function applyPreferences(mode, theme, announce) {
       selectedMode = mode;
       const effectiveMode = mode === "auto" ? (systemColorScheme.matches ? "dark" : "light") : mode;
@@ -1025,7 +1034,9 @@
       root.dataset.theme = theme;
       document.querySelectorAll(".segment-button[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
       document.querySelectorAll(".color-option[data-theme]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.theme === theme)); });
-      const mainColor = theme === "violet" ? (effectiveMode === "dark" ? "#D0BCFF" : "#6750A4") : (theme === "blue" ? (effectiveMode === "dark" ? "#9ECAFF" : "#0061A4") : (theme === "teal" ? (effectiveMode === "dark" ? "#4CDAC8" : "#006A60") : (effectiveMode === "dark" ? "#FFB1C6" : "#9C4057")));
+      const seedColors = {violet:"#6750A4", blue:"#0061A4", teal:"#006A60", rose:"#9C4057"};
+      if (applyMaterialColors) applyMaterialColors(theme, effectiveMode);
+      const mainColor = getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || seedColors[theme] || seedColors.violet;
       document.querySelector('meta[name="theme-color"]').setAttribute("content", mainColor);
       try { localStorage.setItem("classe-preferences", JSON.stringify({mode:mode, theme:theme, version:2})); } catch (error) {}
       if (announce) showToast("Preferenze aggiornate");
