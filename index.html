@@ -946,16 +946,19 @@
             '<span class="row-chevron">' + icon("chevron_right") + '</span></button>';
         }).join("");
       }
-      const nextWeekStartDate = new Date(demoDate + "T00:00:00Z");
-      nextWeekStartDate.setUTCDate(nextWeekStartDate.getUTCDate() - ((nextWeekStartDate.getUTCDay() + 6) % 7) + 7);
-      const nextWeekEndDate = new Date(nextWeekStartDate);
-      nextWeekEndDate.setUTCDate(nextWeekEndDate.getUTCDate() + 7);
-      const nextWeekStart = nextWeekStartDate.toISOString().slice(0, 10);
-      const nextWeekEnd = nextWeekEndDate.toISOString().slice(0, 10);
-      const nextWeekAssessments = events.filter(function(e) { return e.kind === "assessment" && e.date >= nextWeekStart && e.date < nextWeekEnd && eventIsNotFinished(e); }).slice(0, 3);
-      const nextWeekNotices = events.filter(function(e) { return e.kind === "notice" && e.date >= nextWeekStart && e.date < nextWeekEnd && eventIsNotFinished(e); }).slice(0, 3);
-      document.getElementById("assessmentPreview").innerHTML = sideCard(nextWeekAssessments, "Verifiche · settimana prossima", "quiz", "assessment-card", "Nessuna verifica la prossima settimana.");
-      document.getElementById("noticePreview").innerHTML = sideCard(nextWeekNotices, "Avvisi · settimana prossima", "campaign", "notice-card", "Nessun avviso la prossima settimana.");
+      const compareChronologically = function(a, b) {
+        const dateOrder = a.date.localeCompare(b.date);
+        if (dateOrder) return dateOrder;
+        const aTime = a.startDateTime ? Date.parse(a.startDateTime) : Date.parse(a.date + "T00:00:00Z");
+        const bTime = b.startDateTime ? Date.parse(b.startDateTime) : Date.parse(b.date + "T00:00:00Z");
+        return aTime - bTime;
+      };
+      const upcomingAssessments = events.filter(function(e) { return e.kind === "assessment" && e.date >= demoDate && eventIsNotFinished(e); })
+        .sort(compareChronologically).slice(0, 3);
+      const upcomingNotices = events.filter(function(e) { return e.kind === "notice" && e.date >= demoDate && eventIsNotFinished(e); })
+        .sort(compareChronologically).slice(0, 3);
+      document.getElementById("assessmentPreview").innerHTML = sideCard(upcomingAssessments, "Prossime verifiche", "quiz", "assessment-card", "Nessuna verifica in programma.");
+      document.getElementById("noticePreview").innerHTML = sideCard(upcomingNotices, "Prossimi avvisi", "campaign", "notice-card", "Nessun avviso in programma.");
     }
     function renderCalendar() {
       const now = new Date();
