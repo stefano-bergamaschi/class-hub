@@ -470,9 +470,7 @@
     .segment-button[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
     .theme-hue-control { display: grid; gap: 12px; }
     .theme-hue-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--md-sys-color-on-surface-variant); font-size: 13px; font-weight: 600; }
-    .theme-hue-value { display: inline-flex; align-items: center; gap: 8px; color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
-    .theme-hue-swatch { width: 24px; height: 24px; border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 20%, transparent); }
-    .theme-hue-slider { width: 100%; height: 32px; margin: 0; appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; background: linear-gradient(90deg, hsl(0 82% 42%), hsl(60 82% 42%), hsl(120 82% 42%), hsl(180 82% 42%), hsl(240 82% 42%), hsl(300 82% 42%), hsl(360 82% 42%)); cursor: pointer; touch-action: pan-y; }
+     .theme-hue-slider { width: 100%; height: 32px; margin: 0; appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; background: linear-gradient(90deg, hsl(0 82% 42%), hsl(60 82% 42%), hsl(120 82% 42%), hsl(180 82% 42%), hsl(240 82% 42%), hsl(300 82% 42%), hsl(360 82% 42%)); cursor: pointer; touch-action: pan-y; }
     .theme-hue-slider::-webkit-slider-thumb { width: 28px; height: 28px; appearance: none; -webkit-appearance: none; border: 3px solid var(--md-sys-color-surface); border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: 0 1px 5px #0006; }
     .theme-hue-slider::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--md-sys-color-surface); border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: 0 1px 5px #0006; }
     .settings-saved { margin: 22px 0 0; padding: 12px 14px; border-radius: var(--md-sys-shape-corner-md); background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant); font-size: 12px; }
@@ -687,7 +685,7 @@
       <section class="settings-section" aria-labelledby="colorHeading">
         <h3 id="colorHeading"><span class="material-symbols-outlined" aria-hidden="true">palette</span>Colore del tema</h3><p>Il colore scelto aggiorna l’intera palette dell’interfaccia.</p>
         <label class="theme-hue-control">
-          <span class="theme-hue-heading"><span>Scegli una tonalità</span><span class="theme-hue-value"><span class="theme-hue-swatch" id="themeHueSwatch" aria-hidden="true"></span><output id="themeHueValue" for="themeHue">#6750A4</output></span></span>
+          <span class="theme-hue-heading">Scegli una tonalità</span>
           <input class="theme-hue-slider" id="themeHue" type="range" min="0" max="359" step="1" value="263" aria-label="Tonalità del tema">
         </label>
       </section>
@@ -1038,6 +1036,14 @@
             root.style.setProperty("--md-sys-color-" + cssRole, materialColors.hexFromArgb(scheme[role]));
           }
         });
+        const neutral = generatedTheme.palettes.neutral;
+        const surfaceTones = modeName === "dark"
+          ? {surface:6, surfaceContainerLowest:4, surfaceContainerLow:10, surfaceContainer:12, surfaceContainerHigh:17, surfaceContainerHighest:22}
+          : {surface:98, surfaceContainerLowest:100, surfaceContainerLow:96, surfaceContainer:94, surfaceContainerHigh:92, surfaceContainerHighest:90};
+        Object.keys(surfaceTones).forEach(function(role) {
+          const cssRole = role.replace(/[A-Z]/g, function(letter) { return "-" + letter.toLowerCase(); });
+          root.style.setProperty("--md-sys-color-" + cssRole, materialColors.hexFromArgb(neutral.tone(surfaceTones[role])));
+        });
       };
       applyPreferences(selectedMode, selectedThemeSeed, false);
     }).catch(function() {});
@@ -1049,9 +1055,7 @@
       root.dataset.theme = "violet";
       root.style.setProperty("--theme-seed", selectedThemeSeed);
       document.getElementById("themeHue").value = String(hueFromColor(selectedThemeSeed));
-      document.getElementById("themeHueValue").value = selectedThemeSeed;
-      document.getElementById("themeHueValue").textContent = selectedThemeSeed;
-      document.querySelectorAll(".segment-button[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
+       document.querySelectorAll(".segment-button[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
       if (applyMaterialColors) applyMaterialColors(selectedThemeSeed, effectiveMode);
       const mainColor = getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || selectedThemeSeed;
       document.querySelector('meta[name="theme-color"]').setAttribute("content", mainColor);
