@@ -324,6 +324,11 @@
     .side-card-detail { margin: 7px 0 0; font-size: 13px; line-height: 1.5; opacity: .88; }
     .side-card-button { width: 100%; padding: 0; text-align: left; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
     .side-card-button:focus-visible { outline-offset: 7px; }
+    .side-card-list { display: grid; }
+    .side-card-list .side-card-button { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+    .side-card-list .side-card-button:first-child { padding-top: 0; border-top: 0; }
+    .side-card-list .side-card-title { font-size: 16px; }
+    .side-card-list .side-card-detail { margin: 0; }
     .side-card:hover { box-shadow: var(--md-sys-elevation-1); }
     .side-card-arrow {
       width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
@@ -890,15 +895,17 @@
       document.body.style.overflow = "";
       if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
     }
-    function sideCard(e, label, glyph, klass) {
-      if (!e) return '<div class="side-card ' + klass + '"><div class="side-card-head"><span class="side-card-label">' + icon(glyph) + label + '</span></div><p class="side-card-title">Nessun evento in programma</p></div>';
-      const dateText = capitalized(formatDate(e.date, {weekday:"long", day:"numeric", month:"long"}));
-      const support = e.description || "";
-      return '<div class="side-card ' + klass + '"><button class="side-card-button" type="button" data-event-id="' + escapeHtml(e.id) + '" aria-label="Apri ' + escapeHtml(e.title) + '">' +
-        '<span class="side-card-head"><span class="side-card-label">' + icon(glyph) + label + '</span><span class="side-card-arrow">' + icon("chevron_right") + '</span></span>' +
-        '<span class="side-card-date">' + escapeHtml(dateText) + '</span>' +
-        '<span class="side-card-title" style="display:block;margin-top:8px">' + escapeHtml(e.title) + '</span>' +
-        '<span class="side-card-detail" style="display:block">' + escapeHtml(support) + '</span></button></div>';
+    function sideCard(items, label, glyph, klass, emptyMessage) {
+      const heading = '<div class="side-card-head"><span class="side-card-label">' + icon(glyph) + label + '</span></div>';
+      if (!items.length) return '<div class="side-card ' + klass + '">' + heading + '<p class="side-card-detail">' + emptyMessage + '</p></div>';
+      const rows = items.map(function(e) {
+        const dateText = capitalized(formatDate(e.date, {weekday:"long", day:"numeric", month:"long"}));
+        const description = e.description ? '<span class="side-card-detail">' + escapeHtml(e.description) + '</span>' : "";
+        return '<button class="side-card-button" type="button" data-event-id="' + escapeHtml(e.id) + '" aria-label="Apri ' + escapeHtml(e.title + ", " + dateText + (e.description ? ", " + e.description : "")) + '">' +
+          '<span class="side-card-date">' + escapeHtml(dateText) + '</span>' +
+          '<span class="side-card-title">' + escapeHtml(e.title) + '</span>' + description + '</button>';
+      }).join("");
+      return '<div class="side-card ' + klass + '">' + heading + '<div class="side-card-list">' + rows + '</div></div>';
     }
     function renderToday() {
       demoDate = todayISO();
@@ -929,10 +936,16 @@
             '<span class="row-chevron">' + icon("chevron_right") + '</span></button>';
         }).join("");
       }
-      const nextAssessment = events.find(function(e) { return e.kind === "assessment" && e.date >= demoDate; });
-      const nextNotice = events.find(function(e) { return e.kind === "notice" && e.date >= demoDate; });
-      document.getElementById("assessmentPreview").innerHTML = sideCard(nextAssessment, "Prossima verifica", "quiz", "assessment-card");
-      document.getElementById("noticePreview").innerHTML = sideCard(nextNotice, "Avviso", "campaign", "notice-card");
+      const nextWeekStartDate = new Date(demoDate + "T00:00:00Z");
+      nextWeekStartDate.setUTCDate(nextWeekStartDate.getUTCDate() - ((nextWeekStartDate.getUTCDay() + 6) % 7) + 7);
+      const nextWeekEndDate = new Date(nextWeekStartDate);
+      nextWeekEndDate.setUTCDate(nextWeekEndDate.getUTCDate() + 7);
+      const nextWeekStart = nextWeekStartDate.toISOString().slice(0, 10);
+      const nextWeekEnd = nextWeekEndDate.toISOString().slice(0, 10);
+      const nextWeekAssessments = events.filter(function(e) { return e.kind === "assessment" && e.date >= nextWeekStart && e.date < nextWeekEnd; });
+      const nextWeekNotices = events.filter(function(e) { return e.kind === "notice" && e.date >= nextWeekStart && e.date < nextWeekEnd; });
+      document.getElementById("assessmentPreview").innerHTML = sideCard(nextWeekAssessments, "Verifiche · settimana prossima", "quiz", "assessment-card", "Nessuna verifica la prossima settimana.");
+      document.getElementById("noticePreview").innerHTML = sideCard(nextWeekNotices, "Avvisi · settimana prossima", "campaign", "notice-card", "Nessun avviso la prossima settimana.");
     }
     function renderCalendar() {
       const today = todayISO();
