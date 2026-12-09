@@ -663,7 +663,7 @@
     <div class="event-detail-content">
       <div class="detail-heading-line"><span class="detail-category" id="detailCategory"></span><div class="detail-date-line" id="detailDate"></div></div>
       <h1 id="detailTitle"></h1>
-      <section class="detail-description" id="detailDescription"><h2 id="detailDescriptionHeading">Descrizione</h2><p id="detailDescriptionText"></p></section>
+      <section class="detail-description" id="detailDescription"><p id="detailDescriptionText"></p></section>
       <div class="task-completion-row"><button class="task-completion-button" id="taskCompletionButton" type="button" hidden></button></div>
     </div>
   </section>
@@ -868,7 +868,6 @@
       const descSection = document.getElementById("detailDescription");
       descSection.hidden = false;
       const hasTask = e.kind === "lesson" && Boolean(e.description);
-      document.getElementById("detailDescriptionHeading").textContent = e.kind === "lesson" ? "Compito" : "Descrizione";
       const descriptionText = document.getElementById("detailDescriptionText");
       descriptionText.textContent = e.description || (e.kind === "lesson" ? "Nessun compito assegnato" : "Nessuna descrizione disponibile");
       descriptionText.classList.toggle("task-completed", hasTask && isTaskCompleted(e));
@@ -1031,7 +1030,14 @@
     import("https://cdn.jsdelivr.net/npm/@material/material-color-utilities@0.4.0/+esm").then(function(materialColors) {
       applyMaterialColors = function(seedColor, modeName) {
         const generatedTheme = materialColors.themeFromSourceColor(materialColors.argbFromHex(seedColor));
-        materialColors.applyTheme(generatedTheme, {target:root, dark:modeName === "dark"});
+        const scheme = generatedTheme.schemes[modeName === "dark" ? "dark" : "light"].toJSON();
+        const roles = ["primary","onPrimary","primaryContainer","onPrimaryContainer","secondary","onSecondary","secondaryContainer","onSecondaryContainer","tertiary","onTertiary","tertiaryContainer","onTertiaryContainer","error","onError","errorContainer","onErrorContainer","background","onBackground","surface","onSurface","surfaceVariant","onSurfaceVariant","surfaceContainerLowest","surfaceContainerLow","surfaceContainer","surfaceContainerHigh","surfaceContainerHighest","outline","outlineVariant","inverseSurface","inverseOnSurface","inversePrimary"];
+        roles.forEach(function(role) {
+          if (typeof scheme[role] === "number") {
+            const cssRole = role.replace(/[A-Z]/g, function(letter) { return "-" + letter.toLowerCase(); });
+            root.style.setProperty("--md-sys-color-" + cssRole, materialColors.hexFromArgb(scheme[role]));
+          }
+        });
       };
       applyPreferences(selectedMode, selectedThemeSeed, false);
     }).catch(function() {});
