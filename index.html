@@ -606,6 +606,7 @@
         padding: 6px; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant);
       }
       .navigation-settings { width: 64px; height: 64px; flex: 0 0 64px; }
+      .navigation-settings[aria-pressed="true"] { width: auto; flex-basis: auto; }
       .tab-button { width: auto; min-width: 0; height: 50px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 14px; font-size: 13px; transition: gap 180ms ease, padding 180ms ease, background 180ms ease, color 180ms ease; }
       .tab-button[aria-selected="true"] { height: 50px; gap: 7px; padding: 0 16px; }
       main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
