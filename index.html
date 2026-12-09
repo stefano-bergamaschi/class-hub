@@ -468,21 +468,13 @@
     }
     .segment-button .material-symbols-outlined { font-size: 18px; }
     .segment-button[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-    .color-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .color-option {
-      min-width: 0; display: grid; justify-items: center; gap: 8px; padding: 8px 3px;
-      border: 0; border-radius: var(--md-sys-shape-corner-md); background: transparent;
-      color: var(--md-sys-color-on-surface-variant); font-size: 12px; cursor: pointer;
-    }
-    .color-option:hover { background: var(--md-sys-color-surface-container-highest); }
-    .swatch {
-      position: relative; width: 42px; height: 42px; display: grid; place-items: center;
-      border-radius: 50%; background: var(--swatch); color: #fff;
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-    }
-    .swatch .material-symbols-outlined { font-size: 21px; opacity: 0; }
-    .color-option[aria-pressed="true"] .swatch .material-symbols-outlined { opacity: 1; }
-    .color-option[aria-pressed="true"] .swatch { outline: 2px solid var(--md-sys-color-primary); outline-offset: 3px; }
+    .theme-hue-control { display: grid; gap: 12px; }
+    .theme-hue-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--md-sys-color-on-surface-variant); font-size: 13px; font-weight: 600; }
+    .theme-hue-value { display: inline-flex; align-items: center; gap: 8px; color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
+    .theme-hue-swatch { width: 24px; height: 24px; border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 20%, transparent); }
+    .theme-hue-slider { width: 100%; height: 32px; margin: 0; appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; background: linear-gradient(90deg, hsl(0 82% 42%), hsl(60 82% 42%), hsl(120 82% 42%), hsl(180 82% 42%), hsl(240 82% 42%), hsl(300 82% 42%), hsl(360 82% 42%)); cursor: pointer; touch-action: pan-y; }
+    .theme-hue-slider::-webkit-slider-thumb { width: 28px; height: 28px; appearance: none; -webkit-appearance: none; border: 3px solid var(--md-sys-color-surface); border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: 0 1px 5px #0006; }
+    .theme-hue-slider::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--md-sys-color-surface); border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: 0 1px 5px #0006; }
     .settings-saved { margin: 22px 0 0; padding: 12px 14px; border-radius: var(--md-sys-shape-corner-md); background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant); font-size: 12px; }
     .toast {
       position: fixed; z-index: 50; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
@@ -694,12 +686,10 @@
       </section>
       <section class="settings-section" aria-labelledby="colorHeading">
         <h3 id="colorHeading"><span class="material-symbols-outlined" aria-hidden="true">palette</span>Colore del tema</h3><p>Il colore scelto aggiorna l’intera palette dell’interfaccia.</p>
-        <div class="color-options" role="group" aria-label="Scegli il colore del tema">
-          <button class="color-option" type="button" data-theme="violet" aria-label="Viola" aria-pressed="true"><span class="swatch" style="--swatch:#6750A4"><span class="material-symbols-outlined" aria-hidden="true">check</span></span><span>Viola</span></button>
-          <button class="color-option" type="button" data-theme="blue" aria-label="Blu" aria-pressed="false"><span class="swatch" style="--swatch:#0061A4"><span class="material-symbols-outlined" aria-hidden="true">check</span></span><span>Blu</span></button>
-          <button class="color-option" type="button" data-theme="teal" aria-label="Verde acqua" aria-pressed="false"><span class="swatch" style="--swatch:#006A60"><span class="material-symbols-outlined" aria-hidden="true">check</span></span><span>Verde acqua</span></button>
-          <button class="color-option" type="button" data-theme="rose" aria-label="Corallo" aria-pressed="false"><span class="swatch" style="--swatch:#9C4057"><span class="material-symbols-outlined" aria-hidden="true">check</span></span><span>Corallo</span></button>
-        </div>
+        <label class="theme-hue-control">
+          <span class="theme-hue-heading"><span>Scegli una tonalità</span><span class="theme-hue-value"><span class="theme-hue-swatch" id="themeHueSwatch" aria-hidden="true"></span><output id="themeHueValue" for="themeHue">#6750A4</output></span></span>
+          <input class="theme-hue-slider" id="themeHue" type="range" min="0" max="359" step="1" value="263" aria-label="Tonalità del tema">
+        </label>
       </section>
       <p class="settings-saved">Le preferenze vengono salvate su questo dispositivo.</p>
     </div>
@@ -1007,38 +997,59 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function() { toast.classList.remove("visible"); }, 2200);
     }
+    const legacySeeds = {violet:"#6750A4", blue:"#0061A4", teal:"#006A60", rose:"#9C4057"};
+    function colorForHue(hue) {
+      const h = ((Number(hue) % 360) + 360) % 360;
+      const s = .78, l = .42, chroma = (1 - Math.abs(2 * l - 1)) * s;
+      const x = chroma * (1 - Math.abs((h / 60) % 2 - 1));
+      const m = l - chroma / 2;
+      const rgb = h < 60 ? [chroma,x,0] : h < 120 ? [x,chroma,0] : h < 180 ? [0,chroma,x] : h < 240 ? [0,x,chroma] : h < 300 ? [x,0,chroma] : [chroma,0,x];
+      return "#" + rgb.map(function(value) { return Math.round((value + m) * 255).toString(16).padStart(2, "0"); }).join("").toUpperCase();
+    }
+    function hueFromColor(hex) {
+      const values = hex.slice(1).match(/.{2}/g).map(function(value) { return parseInt(value, 16) / 255; });
+      const max = Math.max.apply(null, values), min = Math.min.apply(null, values), delta = max - min;
+      if (!delta) return 263;
+      let hue = max === values[0] ? 60 * (((values[1] - values[2]) / delta) % 6) : max === values[1] ? 60 * ((values[2] - values[0]) / delta + 2) : 60 * ((values[0] - values[1]) / delta + 4);
+      return Math.round((hue + 360) % 360);
+    }
     function readPreferences() {
       try {
         const saved = JSON.parse(localStorage.getItem("classe-preferences") || "{}");
         let mode = "auto";
         if (saved.mode === "dark") mode = "dark";
-        else if (saved.mode === "light" && saved.version === 2) mode = "light";
-        return {mode:mode, theme:["violet","blue","teal","rose"].includes(saved.theme) ? saved.theme : "violet"};
-      } catch (error) { return {mode:"auto", theme:"violet"}; }
+        else if (saved.mode === "light" && (saved.version === 2 || saved.version === 3)) mode = "light";
+        const legacySeed = legacySeeds[saved.theme] || legacySeeds.violet;
+        const seed = typeof saved.seed === "string" && /^#[0-9a-f]{6}$/i.test(saved.seed) ? saved.seed.toUpperCase() : legacySeed;
+        return {mode:mode, seed:seed};
+      } catch (error) { return {mode:"auto", seed:legacySeeds.violet}; }
     }
     const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     let selectedMode = "auto";
+    let selectedThemeSeed = legacySeeds.violet;
     let applyMaterialColors = null;
     import("https://cdn.jsdelivr.net/npm/@material/material-color-utilities@0.4.0/+esm").then(function(materialColors) {
-      const seeds = {violet:"#6750A4", blue:"#0061A4", teal:"#006A60", rose:"#9C4057"};
-      applyMaterialColors = function(themeName, modeName) {
-        const generatedTheme = materialColors.themeFromSourceColor(materialColors.argbFromHex(seeds[themeName] || seeds.violet));
+      applyMaterialColors = function(seedColor, modeName) {
+        const generatedTheme = materialColors.themeFromSourceColor(materialColors.argbFromHex(seedColor));
         materialColors.applyTheme(generatedTheme, {target:root, dark:modeName === "dark"});
       };
       applyPreferences(selectedMode, root.dataset.theme, false);
     }).catch(function() {});
-    function applyPreferences(mode, theme, announce) {
+    function applyPreferences(mode, seed, announce) {
       selectedMode = mode;
+      selectedThemeSeed = /^#[0-9a-f]{6}$/i.test(seed || "") ? seed.toUpperCase() : legacySeeds.violet;
       const effectiveMode = mode === "auto" ? (systemColorScheme.matches ? "dark" : "light") : mode;
       root.dataset.mode = effectiveMode;
-      root.dataset.theme = theme;
+      root.dataset.theme = "violet";
+      root.style.setProperty("--theme-seed", selectedThemeSeed);
+      document.getElementById("themeHue").value = String(hueFromColor(selectedThemeSeed));
+      document.getElementById("themeHueValue").value = selectedThemeSeed;
+      document.getElementById("themeHueValue").textContent = selectedThemeSeed;
       document.querySelectorAll(".segment-button[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
-      document.querySelectorAll(".color-option[data-theme]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.theme === theme)); });
-      const seedColors = {violet:"#6750A4", blue:"#0061A4", teal:"#006A60", rose:"#9C4057"};
-      if (applyMaterialColors) applyMaterialColors(theme, effectiveMode);
-      const mainColor = getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || seedColors[theme] || seedColors.violet;
+      if (applyMaterialColors) applyMaterialColors(selectedThemeSeed, effectiveMode);
+      const mainColor = getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || selectedThemeSeed;
       document.querySelector('meta[name="theme-color"]').setAttribute("content", mainColor);
-      try { localStorage.setItem("classe-preferences", JSON.stringify({mode:mode, theme:theme, version:2})); } catch (error) {}
+      try { localStorage.setItem("classe-preferences", JSON.stringify({mode:mode, seed:selectedThemeSeed, version:3})); } catch (error) {}
       if (announce) showToast("Preferenze aggiornate");
     }
 
@@ -1111,20 +1122,22 @@
     settingsDialog.addEventListener("click", function(event) { if (event.target === settingsDialog) settingsDialog.close(); });
     document.querySelector(".segmented-control").addEventListener("click", function(event) {
       const button = event.target.closest("[data-mode]");
-      if (button) applyPreferences(button.dataset.mode, root.dataset.theme, true);
+      if (button) applyPreferences(button.dataset.mode, selectedThemeSeed, true);
     });
-    document.querySelector(".color-options").addEventListener("click", function(event) {
-      const button = event.target.closest("[data-theme]");
-      if (button) applyPreferences(selectedMode, button.dataset.theme, true);
+    document.getElementById("themeHue").addEventListener("input", function(event) {
+      applyPreferences(selectedMode, colorForHue(event.currentTarget.value), false);
+    });
+    document.getElementById("themeHue").addEventListener("change", function(event) {
+      applyPreferences(selectedMode, colorForHue(event.currentTarget.value), true);
     });
     settingsDialog.addEventListener("close", function() {
       if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
     });
 
     const preferences = readPreferences();
-    applyPreferences(preferences.mode, preferences.theme, false);
+    applyPreferences(preferences.mode, preferences.seed, false);
     systemColorScheme.addEventListener("change", function() {
-      if (selectedMode === "auto") applyPreferences("auto", root.dataset.theme, false);
+      if (selectedMode === "auto") applyPreferences("auto", selectedThemeSeed, false);
     });
     renderToday();
     loadClassCalendars();
