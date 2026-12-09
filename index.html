@@ -241,14 +241,17 @@
       min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px;
       padding: 4px 8px 4px 12px; border: 1px solid var(--md-sys-color-outline-variant);
       border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container);
-      color: var(--md-sys-color-on-surface); box-shadow: var(--md-sys-elevation-1);
+      color: var(--md-sys-color-on-surface);
     }
     .holiday-countdown-copy { min-width: 0; max-width: 98px; display: grid; gap: 2px; }
     .holiday-countdown-caption { color: var(--md-sys-color-on-surface-variant); font-size: 9px; line-height: 1.1; }
     .holiday-countdown-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 650; line-height: 1.2; }
     .holiday-countdown-units { display: flex; align-items: center; gap: 3px; }
-    .holiday-countdown-unit { width: 34px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-variant-numeric: tabular-nums; }
-    .holiday-countdown-unit strong { font-size: 14px; line-height: 1; }
+    .holiday-countdown-unit { position: relative; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-sm); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
+    .holiday-countdown-unit::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 50%; border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline) 45%, transparent); pointer-events: none; }
+    .holiday-countdown-unit strong { display: block; font-size: 14px; line-height: 1; }
+    .holiday-countdown-unit strong.roll-down { animation: countdown-roll-down 320ms cubic-bezier(.2, .75, .25, 1) both; }
+    @keyframes countdown-roll-down { from { opacity: 0; transform: translateY(-110%); } to { opacity: 1; transform: translateY(0); } }
     .holiday-countdown-separator { color: var(--md-sys-color-primary); font-size: 13px; font-weight: 700; line-height: 1; }
     .icon-button {
       width: 48px; height: 48px; display: inline-grid; place-items: center; flex: 0 0 auto;
@@ -579,7 +582,7 @@
       .home-date-countdown { width: 100%; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
       .holiday-countdown { min-height: 44px; gap: 5px; padding: 3px 6px 3px 9px; }
       .holiday-countdown-copy { max-width: 84px; }
-      .holiday-countdown-unit { width: 31px; height: 34px; }
+      .holiday-countdown-unit { width: 34px; height: 34px; }
       .holiday-countdown-unit strong { font-size: 13px; }
       .date-pill { min-height: 44px; padding: 0 12px; gap: 7px; font-size: 12px; }
       .primary-tabs {
@@ -1187,6 +1190,15 @@
       {name:"Vacanze di Pasqua", shortName:"Pasqua", start:"2027-03-25T00:00:00+01:00"},
       {name:"Vacanze estive", shortName:"Estate", start:"2027-06-09T00:00:00+02:00"}
     ];
+    function setCountdownNumber(id, value) {
+      const number = document.getElementById(id);
+      const nextValue = String(value).padStart(2, "0");
+      if (number.textContent === nextValue) return;
+      number.textContent = nextValue;
+      number.classList.remove("roll-down");
+      void number.offsetWidth;
+      number.classList.add("roll-down");
+    }
     function updateHolidayCountdown() {
       const now = Date.now();
       const nextBreak = schoolBreaks.find(function(item) { return Date.parse(item.start) > now; });
@@ -1199,9 +1211,9 @@
       const hours = Math.floor(totalSeconds / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
-      document.getElementById("holidayCountdownHours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("holidayCountdownMinutes").textContent = String(minutes).padStart(2, "0");
-      document.getElementById("holidayCountdownSeconds").textContent = String(seconds).padStart(2, "0");
+      setCountdownNumber("holidayCountdownHours", hours);
+      setCountdownNumber("holidayCountdownMinutes", minutes);
+      setCountdownNumber("holidayCountdownSeconds", seconds);
       countdown.setAttribute("aria-label", "Mancano " + hours + " ore, " + minutes + " minuti e " + seconds + " secondi alle " + nextBreak.name);
     }
     updateHolidayCountdown();
