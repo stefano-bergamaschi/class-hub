@@ -828,7 +828,47 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-  </style>
+  
+    /* Shared visual language across Home, Calendario, Altro and Impostazioni */
+    :root { --motion-standard: cubic-bezier(.2,.8,.2,1); }
+    .content-surface, .event-list, .filters-area, .calendar-empty, .settings-body,
+    .side-card, .fantaclass-rule, .classroom-course-link {
+      transition-property: background-color, color, border-color, transform, box-shadow;
+      transition-duration: 180ms;
+      transition-timing-function: var(--motion-standard);
+    }
+    .side-card { box-shadow: none; }
+    .side-card:hover { box-shadow: none; transform: translateY(-2px); }
+    .fantaclass-rule { border: 0; box-shadow: none; }
+    .fantaclass-rule:hover { box-shadow: none; }
+    .classroom-course-link { box-shadow: none !important; }
+    .content-surface, .event-list, .filters-area, .calendar-empty, .settings-body, .fantaclass-rule {
+      border-radius: var(--md-sys-shape-corner-xl);
+    }
+    .top-app-bar, .event-page-bar, .settings-head {
+      color: var(--md-sys-color-on-surface);
+      border-color: var(--md-sys-color-outline-variant);
+    }
+    .icon-button:focus-visible, .tab-button:focus-visible, .filter-chip:focus-visible,
+    .segment-button:focus-visible, .text-button:focus-visible, .side-card-button:focus-visible,
+    .classroom-open-button:focus-visible, .task-completion-button:focus-visible {
+      outline: 3px solid var(--md-sys-color-primary);
+      outline-offset: 3px;
+    }
+    .lesson-item, .event-row, .side-card-button, .classroom-open-button,
+    .task-completion-button, .filter-chip, .segment-button, .text-button {
+      transition-timing-function: var(--motion-standard);
+    }
+    .side-card-button, .classroom-open-button, .task-completion-button,
+    .filter-chip, .segment-button, .text-button { -webkit-tap-highlight-color: transparent; }
+    @media (hover: hover) and (pointer: fine) {
+      .side-card:hover { background-color: color-mix(in srgb, currentColor 5%, var(--md-sys-color-surface-container)); }
+      .fantaclass-rule:hover { background: var(--md-sys-color-surface-container); transform: translateY(-2px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .side-card:hover, .fantaclass-rule:hover { transform: none; }
+    }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Salta al contenuto</a>
