@@ -695,6 +695,24 @@
       .holiday-countdown-separator { font-size: 10px; }
       .holiday-countdown-units { gap: 1px; }
     }
+    @media (hover: none), (pointer: coarse) {
+      .tab-button:hover:not([aria-selected="true"]) { color: var(--md-sys-color-on-surface-variant); }
+      .tab-button[aria-selected="true"]:hover { color: var(--md-sys-color-on-secondary-container); }
+      .icon-button:hover:not(.navigation-settings[aria-pressed="true"]) { background: transparent; color: var(--md-sys-color-on-surface-variant); }
+      .navigation-settings[aria-pressed="true"]:hover { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+      .lesson-item:hover, .event-row:hover { background: transparent; }
+      .side-card:hover { box-shadow: none; }
+      .text-button:hover { background: transparent; }
+      .filter-chip:hover:not([aria-pressed="true"]) { background: transparent; }
+      .filter-chip[aria-pressed="true"]:hover { background: var(--md-sys-color-secondary-container); }
+      .task-completion-button:hover { box-shadow: none; }
+      .filter-chip:hover, .segment-button:hover, .text-button:hover,
+      .task-completion-button:hover, .side-card-button:hover { transform: none; }
+      .lesson-item:active, .event-row:active { background: var(--md-sys-color-surface-container-high); }
+      .filter-chip:active:not([aria-pressed="true"]), .segment-button:active:not([aria-pressed="true"]) {
+        background: var(--md-sys-color-surface-container-high);
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
