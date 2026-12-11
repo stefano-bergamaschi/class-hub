@@ -1306,6 +1306,45 @@
       }
     }
 
+
+    /* Home cards: lift only, with their original Material colors unchanged */
+    #todayPanel .overview-grid > .content-surface,
+    #todayPanel #assessmentPreview .side-card,
+    #todayPanel #noticePreview .side-card {
+      transition:transform 150ms var(--motion-standard), background-color 150ms var(--motion-standard);
+    }
+    #todayPanel .overview-grid > .content-surface:hover {
+      transform:translateY(-4px) !important;
+      background-color:var(--md-sys-color-surface-container-low) !important;
+      background-image:none !important;
+      box-shadow:none !important;
+    }
+    #todayPanel #assessmentPreview .side-card:hover {
+      transform:translateY(-4px) !important;
+      background-color:var(--md-sys-color-primary-container) !important;
+      background-image:none !important;
+      color:var(--md-sys-color-on-primary-container) !important;
+      box-shadow:none !important;
+    }
+    #todayPanel #noticePreview .side-card:hover {
+      transform:translateY(-4px) !important;
+      background-color:var(--md-sys-color-secondary-container) !important;
+      background-image:none !important;
+      color:var(--md-sys-color-on-secondary-container) !important;
+      box-shadow:none !important;
+    }
+    @media (hover:none), (pointer:coarse) {
+      #todayPanel .overview-grid > .content-surface:hover {
+        transform:none !important; background-color:var(--md-sys-color-surface-container-low) !important;
+      }
+      #todayPanel #assessmentPreview .side-card:hover {
+        transform:none !important; background-color:var(--md-sys-color-primary-container) !important;
+      }
+      #todayPanel #noticePreview .side-card:hover {
+        transform:none !important; background-color:var(--md-sys-color-secondary-container) !important;
+      }
+    }
+
 </style>
 </head>
 <body>
