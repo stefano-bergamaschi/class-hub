@@ -204,7 +204,8 @@
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark {
       width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center;
-      border-radius: 15px; background: #FFFFFF; color: #000000;
+      border-radius: 15px; background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
     }
     .brand-mark .material-symbols-outlined { font-size: 23px; }
     .brand-copy { line-height: 1.15; }
@@ -665,6 +666,34 @@
       .home-greeting h1 { font-size: clamp(27px, 8vw, 32px); letter-spacing: -.8px; white-space: nowrap; }
       .home-greeting .date-pill { min-height: 40px; margin-top: 0; gap: 5px; padding: 0 9px; font-size: 11px; letter-spacing: -.15px; }
       .home-greeting .date-pill .material-symbols-outlined { font-size: 15px; }
+    }
+    @media (max-width: 640px) {
+      .top-app-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr; min-height: 64px; gap: 8px; padding: 8px 12px; }
+      .brand { grid-column: 1; grid-row: 1; min-width: 0; gap: 8px; }
+      .brand-copy { min-width: 0; }
+      .brand-name { font-size: 15px; }
+      .brand-caption { max-width: 100%; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+      .holiday-countdown { grid-column: 2; grid-row: 1; justify-self: end; min-height: 38px; gap: 4px; padding: 3px 5px 3px 7px; }
+      .holiday-countdown-copy { max-width: 52px; gap: 0; }
+      .holiday-countdown-caption { display: none; }
+      .holiday-countdown-name { font-size: 10px; }
+      .holiday-countdown-unit { width: 28px; height: 30px; border-radius: 8px; }
+      .holiday-countdown-unit strong { font-size: 11px; }
+      .holiday-countdown-units { gap: 2px; }
+    }
+    @media (max-width: 380px) {
+      .top-app-bar { gap: 6px; padding-right: 10px; padding-left: 10px; }
+      .brand { gap: 7px; }
+      .brand-mark { width: 38px; height: 38px; flex-basis: 38px; }
+      .brand-name { font-size: 14px; }
+      .brand-caption { font-size: 9px; }
+      .holiday-countdown { gap: 3px; padding-right: 3px; padding-left: 5px; }
+      .holiday-countdown-copy { max-width: 38px; }
+      .holiday-countdown-name { font-size: 9px; }
+      .holiday-countdown-unit { width: 24px; height: 26px; border-radius: 7px; }
+      .holiday-countdown-unit strong { font-size: 10px; }
+      .holiday-countdown-separator { font-size: 10px; }
+      .holiday-countdown-units { gap: 1px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
