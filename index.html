@@ -1024,18 +1024,44 @@
         transform: none;
       }
     }
+
+    .brand-home-button {
+      border:0; padding:0; background:transparent; color:inherit; font:inherit; text-align:left;
+      cursor:pointer; transition:transform 150ms var(--motion-standard);
+    }
+    .brand-home-button .brand-copy { display:grid; }
+    .brand-home-button .brand-mark { transition:transform 180ms var(--motion-standard), background-color 180ms var(--motion-standard); }
+    .brand-home-button:active { transform:scale(.985); }
+    .brand-home-button:focus-visible { outline:3px solid var(--md-sys-color-primary); outline-offset:5px; border-radius:var(--md-sys-shape-corner-md); }
+    .side-card {
+      overflow:hidden; padding:0; border-radius:var(--md-sys-shape-corner-xl);
+      background:var(--md-sys-color-surface-container-low); color:var(--md-sys-color-on-surface);
+    }
+    .side-card.assessment-card, .side-card.notice-card {
+      background:var(--md-sys-color-surface-container-low); color:var(--md-sys-color-on-surface);
+    }
+    .side-card-head { margin:0; }
+    .side-card-title { margin:0; font-size:19px; line-height:1.3; font-weight:600; letter-spacing:-.25px; }
+    .side-card-detail { margin:5px 0 0; color:var(--md-sys-color-on-surface-variant); font-size:13px; line-height:1.4; opacity:1; }
+    .side-card .soft-icon { background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container); }
+    .side-card.notice-card .soft-icon { background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); }
+    .side-card-list.event-list { border-radius:0; background:transparent; }
+    .side-card > .empty-note { margin:0; }
+    @media (hover: hover) and (pointer: fine) {
+      .brand-home-button:hover .brand-mark { transform:translateY(-2px) scale(1.04); }
+    }
 </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Salta al contenuto</a>
   <div class="app-shell" id="appShell">
     <header class="top-app-bar">
-      <div class="brand" aria-label="Classe, agenda della classe">
+      <button class="brand brand-home-button" id="homeBrandButton" type="button" aria-label="Torna alla Home">
         <div class="brand-mark" aria-hidden="true">
           <span class="material-symbols-outlined" aria-hidden="true">school</span>
         </div>
-        <div class="brand-copy"><div class="brand-name">Classe</div><div class="brand-caption">Agenda della classe</div></div>
-      </div>
+        <span class="brand-copy"><span class="brand-name">Classe</span><span class="brand-caption">Agenda della classe</span></span>
+      </button>
 
       <div class="holiday-countdown" id="holidayCountdown" role="timer" aria-live="off" aria-label="Conto alla rovescia per le prossime vacanze">
               <span class="holiday-countdown-copy"><span class="holiday-countdown-caption">Prossime vacanze</span><strong class="holiday-countdown-name" id="holidayCountdownName">Natale</strong></span>
@@ -1268,7 +1294,14 @@
     let lastFocusedClassroomElement = null;
     let fantaclassHistoryOpen = false, fantaclassClosing = false, lastFocusedFantaclassElement = null;
     const fantaclassAudienceSelection = new Set(["students", "teachers"]);
-    let activeTab = "today";
+    const activeTabStorageKey = "class-hub-active-tab";
+    function getSavedActiveTab() {
+      try {
+        const saved = sessionStorage.getItem(activeTabStorageKey);
+        return ["today", "calendar", "other", "settings"].includes(saved) ? saved : "today";
+      } catch (error) { return "today"; }
+    }
+    let activeTab = getSavedActiveTab();
     let lastFocusedElement = null;
     let toastTimer = 0;
 
@@ -1527,16 +1560,12 @@
       if (lastFocusedClassroomElement && typeof lastFocusedClassroomElement.focus === "function") lastFocusedClassroomElement.focus();
     });
     function sideCard(items, label, glyph, klass, emptyMessage) {
-      const heading = '<div class="side-card-head"><span class="side-card-label">' + icon(glyph) + label + '</span></div>';
-      if (!items.length) return '<div class="side-card ' + klass + '">' + heading + '<p class="side-card-detail">' + emptyMessage + '</p></div>';
-      const rows = items.map(function(e) {
-        const dateText = capitalized(formatDate(e.date, {weekday:"long", day:"numeric", month:"long"}));
-        const description = e.description ? '<span class="side-card-detail">' + escapeHtml(e.description) + '</span>' : "";
-        return '<button class="side-card-button" type="button" data-event-id="' + escapeHtml(e.id) + '" aria-label="Apri ' + escapeHtml(e.title + ", " + dateText + (e.description ? ", " + e.description : "")) + '">' +
-          '<span class="side-card-date">' + escapeHtml(dateText) + '</span>' +
-          '<span class="side-card-title">' + escapeHtml(e.title) + '</span>' + description + '</button>';
-      }).join("");
-      return '<div class="side-card ' + klass + '">' + heading + '<div class="side-card-list">' + rows + '</div></div>';
+      const countText = items.length ? items.length + (items.length === 1 ? " evento in programma" : " eventi in programma") : emptyMessage;
+      const heading = '<div class="section-heading side-card-head"><div><h2 class="side-card-title">' + escapeHtml(label) + '</h2><p class="side-card-detail">' + escapeHtml(countText) + '</p></div><span class="soft-icon" aria-hidden="true">' + icon(glyph) + '</span></div>';
+      const rows = items.length
+        ? '<div class="event-list side-card-list">' + items.map(eventRow).join("") + '</div>'
+        : '<p class="empty-note">' + escapeHtml(emptyMessage) + '</p>';
+      return '<section class="content-surface side-card ' + klass + '">' + heading + rows + '</section>';
     }
     function renderToday() {
       demoDate = todayISO();
@@ -1578,7 +1607,7 @@
         .sort(compareChronologically).slice(0, 3);
       const upcomingNotices = events.filter(function(e) { return e.kind === "notice" && e.date >= demoDate && eventIsNotFinished(e); })
         .sort(compareChronologically).slice(0, 3);
-      document.getElementById("assessmentPreview").innerHTML = sideCard(upcomingAssessments, "Prossime verifiche", "quiz", "assessment-card", "Nessuna verifica in programma.");
+      document.getElementById("assessmentPreview").innerHTML = sideCard(upcomingAssessments, "Prossime verifiche e interrogazioni", "quiz", "assessment-card", "Nessuna verifica o interrogazione in programma.");
       document.getElementById("noticePreview").innerHTML = sideCard(upcomingNotices, "Prossimi avvisi", "campaign", "notice-card", "Nessun avviso in programma.");
     }
     function renderCalendar() {
@@ -1610,6 +1639,7 @@
     }
     function activateTab(name, shouldFocus) {
       activeTab = name;
+      try { sessionStorage.setItem(activeTabStorageKey, name); } catch (error) {}
       const isToday = name === "today";
       const isCalendar = name === "calendar";
       const isOther = name === "other";
@@ -1705,6 +1735,7 @@
       if (announce) showToast("Preferenze aggiornate");
     }
 
+    document.getElementById("homeBrandButton").addEventListener("click", function() { activateTab("today", false); });
     todayTab.addEventListener("click", function() { activateTab("today", false); });
     calendarTab.addEventListener("click", function() { activateTab("calendar", false); });
     otherTab.addEventListener("click", function() { activateTab("other", false); });
@@ -1801,6 +1832,7 @@
       applyPreferences(selectedMode, colorForHue(event.currentTarget.value), true);
     });
  
+    activateTab(activeTab, false);
     const preferences = readPreferences();
     applyPreferences(preferences.mode, preferences.seed, false);
     systemColorScheme.addEventListener("change", function() {
