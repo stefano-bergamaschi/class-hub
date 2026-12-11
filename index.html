@@ -1263,6 +1263,13 @@
       renderCalendar();
     });
     document.addEventListener("click", function(event) {
+      if (event.detail === 0 || !window.matchMedia || !window.matchMedia("(pointer: coarse)").matches) return;
+      if (typeof navigator.vibrate !== "function" || !(event.target instanceof Element)) return;
+      const control = event.target.closest("button, [role='button'], [role='tab']");
+      if (!control || control.disabled || control.getAttribute("aria-disabled") === "true") return;
+      navigator.vibrate(10);
+    }, {passive:true});
+    document.addEventListener("click", function(event) {
       if (event.target.closest("[data-retry-calendars]")) loadClassCalendars();
     });
     document.addEventListener("click", function(event) {
