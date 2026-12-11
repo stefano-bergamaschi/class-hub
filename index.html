@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,link,menu_book,more_horiz,open_in_new,palette,quiz,school,settings,today,undo&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,calculate,campaign,check,chevron_right,close,code,dark_mode,emoji_events,filter_list,fitness_center,history_edu,info,language,light_mode,link,menu_book,more_horiz,open_in_new,palette,person,psychology,quiz,school,science,settings,today,translate,undo&display=block">
   <style>
     :root {
       color-scheme: light;
@@ -242,7 +242,13 @@
     .filter-chip[aria-pressed="true"] .material-symbols-outlined {
       font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
     }
-    .tab-button:hover { color: var(--md-sys-color-primary); }
+    @media (hover: hover) and (pointer: fine) {
+      .tab-button:hover { border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
+      .tab-button:hover .material-symbols-outlined { width:20px; max-width:20px; height:20px; max-height:20px; opacity:1; transform:scale(1); }
+      .tab-button:hover::after { background:transparent; transform:scaleX(.24); }
+      .navigation-settings:hover { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
+      .navigation-settings:hover .material-symbols-outlined { display:inline-block; }
+    }
     .home-greeting { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .holiday-countdown {
       min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px;
@@ -500,7 +506,34 @@
     .classroom-open-button .material-symbols-outlined { font-size: 21px; }
     .classroom-open-button:active { transform: scale(.985); }
     .classroom-content { width: min(100%, 960px); margin: 0 auto; padding: 40px 32px 64px; }
-    .classroom-course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .classroom-course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    #classroomPage { animation-name: classroom-page-in; }
+    #classroomPage .classroom-content > .page-header { margin-bottom: 30px; }
+    .classroom-course-link {
+      min-height: 112px; padding: 18px 20px; gap: 16px; border: 0;
+      border-radius: var(--md-sys-shape-corner-xl);
+      background: var(--md-sys-color-surface-container-low); box-shadow: none;
+      transition: transform 190ms cubic-bezier(.2,.8,.2,1), background-color 170ms ease, color 170ms ease;
+      animation: classroom-card-in 260ms cubic-bezier(.2,.8,.2,1) both;
+    }
+    .classroom-course-link:nth-child(2) { animation-delay: 25ms; }
+    .classroom-course-link:nth-child(3) { animation-delay: 50ms; }
+    .classroom-course-link:nth-child(4) { animation-delay: 75ms; }
+    .classroom-course-link:nth-child(5) { animation-delay: 100ms; }
+    .classroom-course-link:nth-child(6) { animation-delay: 125ms; }
+    .classroom-course-link:nth-child(7) { animation-delay: 150ms; }
+    .classroom-course-link:nth-child(8) { animation-delay: 175ms; }
+    .classroom-course-link:nth-child(9) { animation-delay: 200ms; }
+    .classroom-course-link .soft-icon { width:52px; height:52px; flex-basis:52px; border-radius:18px; background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); transition: transform 190ms cubic-bezier(.2,.8,.2,1), background-color 170ms ease, color 170ms ease; }
+    .classroom-course-link:nth-child(3n + 2) .soft-icon { background:var(--md-sys-color-tertiary-container); color:var(--md-sys-color-on-tertiary-container); }
+    .classroom-course-link:nth-child(3n) .soft-icon { background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container); }
+    .classroom-course-link .material-symbols-outlined { font-size:25px; }
+    .classroom-course-copy strong { font-size:16px; }
+    .classroom-course-copy > span { font-size:13px; }
+    .classroom-course-action { margin-left:auto; transition:transform 190ms cubic-bezier(.2,.8,.2,1); }
+    .classroom-course-link:hover, .classroom-course-link:focus-visible { box-shadow:none; }
+    @keyframes classroom-page-in { from { opacity:.9; transform:translateY(12px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes classroom-card-in { from { opacity:0; transform:translateY(10px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
     .fantaclass-content { width: min(100%, 1000px); }
     .fantaclass-join { margin-bottom: 30px; }
     .fantaclass-link-placeholder { opacity: .7; cursor: default; }
@@ -533,8 +566,10 @@
     .classroom-course-link:active { transform: scale(.99); }
     .classroom-course-link:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 3px; }
     @media (hover: hover) and (pointer: fine) {
-      .classroom-course-link:hover { border-color: var(--md-sys-color-outline); background: var(--md-sys-color-surface-container); transform: translateY(-2px); }
-      .classroom-open-button:hover { background: var(--md-sys-color-primary-container); }
+      .classroom-course-link:hover { background: var(--md-sys-color-surface-container); transform: translateY(-4px) scale(1.012); }
+      .classroom-course-link:hover .soft-icon { transform: rotate(-5deg) scale(1.04); }
+      .classroom-course-link:hover .classroom-course-action { transform: translateX(3px); }
+      .classroom-open-button:hover { background: var(--md-sys-color-primary-container); transform: translateY(-2px); }
     }
     .toast {
       position: fixed; z-index: 50; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
@@ -667,6 +702,7 @@
       .tab-button[aria-selected="true"] { height: 44px; gap: 4px; padding: 0 10px; }
       .classroom-content { padding: 30px 20px 56px; }
       .classroom-course-grid { grid-template-columns: 1fr; gap: 12px; }
+      .classroom-course-link { min-height: 88px; padding:15px 16px; }
       main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
       .app-footer { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
       .toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
@@ -948,15 +984,15 @@
         <div><h1>Collegamenti utili</h1><p class="page-description">Scegli una materia per aprire il corso in Google Classroom.</p></div>
       </div>
       <div class="classroom-course-grid" aria-label="Corsi Google Classroom">
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODk4MzU3NjA5NjQ1" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Matematica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg4NzIwNDI4Nzkx" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Arte</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/NzIwMTkxNTI1NzU5" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Italiano</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg1MzQ0MTU0ODY1" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Informatica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg0ODAwMTEwNDgw" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Filosofia</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg0ODAyNDQyMTQy" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Storia</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODA4NDc3NjU1MjE2" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Scienze</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/NzMxMDQzOTcxNjE4" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Educazione fisica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
-        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/MjA3OTU4NTEzMTAx" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Inglese</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODk4MzU3NjA5NjQ1" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">calculate</span></span><span class="classroom-course-copy"><strong>Matematica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg4NzIwNDI4Nzkx" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">palette</span></span><span class="classroom-course-copy"><strong>Arte</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/NzIwMTkxNTI1NzU5" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span><span class="classroom-course-copy"><strong>Italiano</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg1MzQ0MTU0ODY1" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">code</span></span><span class="classroom-course-copy"><strong>Informatica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg0ODAwMTEwNDgw" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">psychology</span></span><span class="classroom-course-copy"><strong>Filosofia</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg0ODAyNDQyMTQy" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">history_edu</span></span><span class="classroom-course-copy"><strong>Storia</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODA4NDc3NjU1MjE2" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">science</span></span><span class="classroom-course-copy"><strong>Scienze</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/NzMxMDQzOTcxNjE4" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">fitness_center</span></span><span class="classroom-course-copy"><strong>Educazione fisica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/MjA3OTU4NTEzMTAx" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">translate</span></span><span class="classroom-course-copy"><strong>Inglese</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
       </div>
     </div>
   </section>
