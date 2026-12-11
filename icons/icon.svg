@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="56" fill="#FFFFFF"/>
-  <path d="M96 35 27 72l69 38 55-30v50h12V72L96 35Zm-46 60v31c0 12 21 24 46 36 25-12 46-24 46-36V95l-46 26-46-26Z" fill="#000000"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 -960 960 960" role="img" aria-labelledby="title desc">
+  <title id="title">Classe</title>
+  <desc id="desc">Icona del sito Classe con il simbolo della scuola a contorno nero su fondo bianco.</desc>
+  <rect x="0" y="-960" width="960" height="960" rx="280" fill="#FFFFFF"/>
+  <path fill="#000000" d="M479-120 189-279v-240L40-600l439-240 441 240v317h-60v-282l-91 46v240L479-120Zm0-308 315-172-315-169-313 169 313 172Zm0 240 230-127v-168L479-360 249-485v170l230 127Zm1-240Zm-1 74Z"/>
 </svg>
