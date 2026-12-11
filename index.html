@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,menu_book,palette,quiz,school,settings,today,undo&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,link,menu_book,more_horiz,palette,quiz,school,settings,today,undo&display=block">
   <style>
     :root {
       color-scheme: light;
@@ -633,7 +633,7 @@
     .segment-button, .text-button, .side-card-button, .task-completion-button {
       transition-timing-function: var(--motion-standard);
     }
-    #todayPanel:not([hidden]), #calendarPanel:not([hidden]), #settingsPanel:not([hidden]) {
+    #todayPanel:not([hidden]), #calendarPanel:not([hidden]), #otherPanel:not([hidden]), #settingsPanel:not([hidden]) {
       animation: panel-enter 210ms var(--motion-standard) both;
     }
     .date-group, .side-card { animation: content-enter 200ms var(--motion-standard) both; }
@@ -713,6 +713,15 @@
         background: var(--md-sys-color-surface-container-high);
       }
     }
+    @media (max-width: 380px) {
+      .nav-dock { flex-direction: column; gap: 4px; }
+      .primary-tabs { max-width: calc(100vw - 24px); }
+      .tab-button { padding: 0 6px; font-size: 11px; }
+      .tab-button[aria-selected="true"] { gap: 4px; padding: 0 8px; }
+      .settings-dock { height: 48px; padding: 4px; }
+      .navigation-settings { height: 38px; padding: 0 10px; font-size: 12px; }
+      .navigation-settings[aria-pressed="true"] { height: 38px; gap: 5px; padding: 0 10px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
@@ -748,6 +757,9 @@
         </button>
         <button class="tab-button" id="calendarTab" type="button" role="tab" aria-selected="false" aria-controls="calendarPanel" tabindex="-1">
           <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span>Calendario</span>
+        </button>
+        <button class="tab-button" id="otherTab" type="button" role="tab" aria-selected="false" aria-controls="otherPanel" tabindex="-1">
+          <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span><span>Altro</span>
         </button>
         </nav>
         <div class="settings-dock">
@@ -799,6 +811,25 @@
           </div>
         </section>
         <div class="calendar-list" id="calendarList" aria-live="polite"></div>
+      </section>
+      <section id="otherPanel" role="tabpanel" aria-labelledby="otherTab" hidden>
+        <div class="page-header">
+          <div><h1>Altro</h1><p class="page-description">Collegamenti e informazioni utili.</p></div>
+        </div>
+        <div class="overview-grid">
+          <section class="content-surface" aria-labelledby="usefulLinksTitle">
+            <div class="section-heading">
+              <div><h2 id="usefulLinksTitle">Collegamenti utili</h2><p>I collegamenti che mi indicherai appariranno qui.</p></div>
+              <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">link</span></span>
+            </div>
+          </section>
+          <section class="content-surface" aria-labelledby="usefulInfoTitle">
+            <div class="section-heading">
+              <div><h2 id="usefulInfoTitle">Informazioni utili</h2><p>Le informazioni che mi indicherai appariranno qui.</p></div>
+              <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">info</span></span>
+            </div>
+          </section>
+        </div>
       </section>
   <section class="settings-panel" id="settingsPanel" role="region" aria-labelledby="settingsTitle" hidden>
     <div class="page-header">
@@ -878,8 +909,10 @@
     const root = document.documentElement;
     const todayTab = document.getElementById("todayTab");
     const calendarTab = document.getElementById("calendarTab");
+    const otherTab = document.getElementById("otherTab");
     const todayPanel = document.getElementById("todayPanel");
     const calendarPanel = document.getElementById("calendarPanel");
+    const otherPanel = document.getElementById("otherPanel");
     const settingsPanel = document.getElementById("settingsPanel");
     const settingsButton = document.getElementById("settingsButton");
     const eventPage = document.getElementById("eventPage");
@@ -1138,17 +1171,21 @@
       activeTab = name;
       const isToday = name === "today";
       const isCalendar = name === "calendar";
+      const isOther = name === "other";
       const isSettings = name === "settings";
       todayTab.setAttribute("aria-selected", String(isToday));
       todayTab.tabIndex = isToday ? 0 : -1;
       calendarTab.setAttribute("aria-selected", String(isCalendar));
       calendarTab.tabIndex = isCalendar ? 0 : -1;
+      otherTab.setAttribute("aria-selected", String(isOther));
+      otherTab.tabIndex = isOther ? 0 : -1;
       settingsButton.setAttribute("aria-pressed", String(isSettings));
       todayPanel.hidden = !isToday;
       calendarPanel.hidden = !isCalendar;
+      otherPanel.hidden = !isOther;
       settingsPanel.hidden = !isSettings;
       if (isCalendar) renderCalendar();
-      if (shouldFocus) (isToday ? todayTab : (isCalendar ? calendarTab : settingsButton)).focus();
+      if (shouldFocus) (isToday ? todayTab : (isCalendar ? calendarTab : (isOther ? otherTab : settingsButton))).focus();
       window.scrollTo({top:0, behavior:"smooth"});
     }
     function showToast(message) {
@@ -1229,11 +1266,14 @@
 
     todayTab.addEventListener("click", function() { activateTab("today", false); });
     calendarTab.addEventListener("click", function() { activateTab("calendar", false); });
+    otherTab.addEventListener("click", function() { activateTab("other", false); });
     document.querySelector('[role="tablist"]').addEventListener("keydown", function(event) {
+      const tabs = ["today", "calendar", "other"];
       if (event.key === "ArrowRight" || event.key === "ArrowLeft" || event.key === "Home" || event.key === "End") {
         event.preventDefault();
-        const next = event.key === "Home" ? "today" : (event.key === "End" ? "calendar" : (activeTab === "today" ? "calendar" : "today"));
-        activateTab(next, true);
+        const currentIndex = tabs.indexOf(activeTab);
+        const nextIndex = event.key === "Home" ? 0 : (event.key === "End" ? tabs.length - 1 : (currentIndex < 0 ? (event.key === "ArrowRight" ? 0 : tabs.length - 1) : (currentIndex + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length));
+        activateTab(tabs[nextIndex], true);
       }
     });
     document.querySelector(".filter-chips").addEventListener("click", function(event) {
