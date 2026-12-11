@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,calculate,campaign,check,chevron_right,close,code,dark_mode,emoji_events,filter_list,fitness_center,history_edu,info,language,light_mode,link,menu_book,more_horiz,open_in_new,palette,person,psychology,quiz,school,science,settings,today,translate,undo&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=account_balance,arrow_back,assignment,brightness_auto,calendar_month,calculate,campaign,check,chevron_right,close,code,computer,dark_mode,emoji_events,filter_list,fitness_center,history_edu,info,language,light_mode,link,menu_book,more_horiz,open_in_new,palette,person,psychology,quiz,school,science,settings,today,translate,undo&display=block">
   <style>
     :root {
       color-scheme: light;
@@ -829,6 +829,8 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   
+    .other-external-links { display:grid; gap:0; }
+    #otherPanel .classroom-open-button { text-decoration:none; }
     /* Shared component contract: consistent Material 3 spacing, color and feedback */
     :root {
       --motion-standard: cubic-bezier(.2,.8,.2,1);
@@ -1059,6 +1061,20 @@
               <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span><span>Apri FantaClasse</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </button>
           </section>
+          <section class="content-surface" aria-labelledby="registerLaunchTitle">
+            <div class="section-heading">
+              <div><h2 id="registerLaunchTitle">Registro elettronico</h2><p>Accedi a ClasseViva e ai corsi online.</p></div>
+              <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">account_balance</span></span>
+            </div>
+            <div class="other-external-links">
+              <a class="classroom-open-button" href="https://web.spaggiari.eu/fe/fam/dashboard" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined" aria-hidden="true">account_balance</span><span>Apri ClasseViva</span><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              </a>
+              <a class="classroom-open-button" href="https://web.spaggiari.eu/f4s_web/learnin" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined" aria-hidden="true">computer</span><span>Apri Corsi online</span><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+          </section>
         </div>
       </section>
   <section class="settings-panel" id="settingsPanel" role="region" aria-labelledby="settingsTitle" hidden>
@@ -1131,7 +1147,7 @@
     <div class="classroom-content fantaclass-content">
       <div class="page-header"><div><h1>FantaClasse</h1><p class="page-description">Bonus e malus del campionato di classe.</p></div></div>
       <section class="fantaclass-join content-surface" aria-labelledby="fantaclassJoinTitle">
-        <div class="section-heading"><div><h2 id="fantaclassJoinTitle">Entra nel campionato</h2><p>Il collegamento verrà aggiunto qui quando me lo invierai.</p></div><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">emoji_events</span></span></div>
+        <div class="section-heading"><div><h2 id="fantaclassJoinTitle">Entra nel campionato</h2><p>Stiamo preparando il collegamento al campionato: sarà disponibile qui prossimamente.</p></div><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">emoji_events</span></span></div>
         <button class="classroom-open-button fantaclass-link-placeholder" type="button" disabled><span class="material-symbols-outlined" aria-hidden="true">link</span><span>Link in arrivo</span></button>
       </section>
       <section class="fantaclass-rules" aria-labelledby="fantaclassRulesTitle">
