@@ -250,22 +250,7 @@
       .navigation-settings:hover .material-symbols-outlined { display:inline-block; }
     }
     .home-greeting { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .holiday-countdown {
-      min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px;
-      padding: 4px 8px 4px 12px;
-      border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container);
-      color: var(--md-sys-color-on-surface);
-    }
-    .holiday-countdown-copy { min-width: 0; max-width: 98px; display: grid; gap: 2px; }
-    .holiday-countdown-caption { color: var(--md-sys-color-on-surface-variant); font-size: 9px; line-height: 1.1; }
-    .holiday-countdown-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 650; line-height: 1.2; }
-    .holiday-countdown-units { display: flex; align-items: center; gap: 3px; }
-    .holiday-countdown-unit { width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; border-radius: var(--md-sys-shape-corner-sm); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-variant-numeric: tabular-nums; }
-    .holiday-countdown-unit strong { display: block; font-size: 14px; line-height: 1; }
-    .holiday-countdown-unit strong.roll-down { animation: countdown-roll-down 320ms cubic-bezier(.2, .75, .25, 1) both; }
-    @keyframes countdown-roll-down { from { opacity: 0; transform: translateY(-110%); } to { opacity: 1; transform: translateY(0); } }
-    .holiday-countdown-separator { color: var(--md-sys-color-primary); font-size: 13px; font-weight: 700; line-height: 1; }
-    .icon-button {
+.icon-button {
       width: 48px; height: 48px; display: inline-grid; place-items: center; flex: 0 0 auto;
       border: 0; border-radius: var(--md-sys-shape-corner-full);
       background: transparent; color: var(--md-sys-color-on-surface-variant);
@@ -682,18 +667,13 @@
       .app-shell { padding-left: 96px; }
       .top-app-bar { min-height: 76px; gap: 12px; padding: 0 20px; }
       .brand { grid-column: 1; grid-row: 1; padding-top: 0; }
-      .holiday-countdown { grid-column: 2; grid-row: 1; }
-      .nav-dock { left: 10px; }
+.nav-dock { left: 10px; }
     }
     @media (max-width: 640px) {
       .app-shell { padding-left: 0; }
       .top-app-bar { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 112px; gap: 6px; padding: 8px 16px; }
       .brand { grid-column: 1; grid-row: 1; }
-      .holiday-countdown { grid-column: 1; grid-row: 2; justify-self: center; min-height: 44px; gap: 5px; padding: 3px 6px 3px 9px; }
-      .holiday-countdown-copy { max-width: 84px; }
-      .holiday-countdown-unit { width: 34px; height: 34px; }
-      .holiday-countdown-unit strong { font-size: 13px; }
-      .date-pill { min-height: 44px; padding: 0 12px; gap: 7px; font-size: 12px; }
+.date-pill { min-height: 44px; padding: 0 12px; gap: 7px; font-size: 12px; }
       .home-greeting { flex-wrap: wrap; gap: 6px 12px; }
       .nav-dock { top: auto; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); flex-direction: row; gap: 8px; max-width: calc(100vw - 16px); }
       .primary-tabs {
@@ -716,13 +696,7 @@
       .toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
     }
     :root { --motion-standard: cubic-bezier(.2,.8,.2,1); }
-    body, .top-app-bar, .content-surface, .event-list, .settings-body, .settings-head, .filters-area,
-    .calendar-empty, .settings-dock, .primary-tabs, .side-card, .detail-category, .soft-icon,
-    .event-glyph, .date-pill, .holiday-countdown, .holiday-countdown-unit {
-      transition-property: background-color, color, border-color, box-shadow;
-      transition-duration: 180ms; transition-timing-function: var(--motion-standard);
-    }
-    .tab-button, .navigation-settings, .icon-button, .lesson-item, .event-row, .filter-chip,
+.tab-button, .navigation-settings, .icon-button, .lesson-item, .event-row, .filter-chip,
     .segment-button, .text-button, .side-card-button, .task-completion-button {
       transition-timing-function: var(--motion-standard);
     }
@@ -766,28 +740,14 @@
       .brand-copy { min-width: 0; }
       .brand-name { font-size: 15px; }
       .brand-caption { max-width: 100%; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
-      .holiday-countdown { grid-column: 2; grid-row: 1; justify-self: end; min-height: 38px; gap: 4px; padding: 3px 5px 3px 7px; }
-      .holiday-countdown-copy { max-width: 52px; gap: 0; }
-      .holiday-countdown-caption { display: none; }
-      .holiday-countdown-name { font-size: 10px; }
-      .holiday-countdown-unit { width: 28px; height: 30px; border-radius: 8px; }
-      .holiday-countdown-unit strong { font-size: 11px; }
-      .holiday-countdown-units { gap: 2px; }
-    }
+}
     @media (max-width: 380px) {
       .top-app-bar { gap: 6px; padding-right: 10px; padding-left: 10px; }
       .brand { gap: 7px; }
       .brand-mark { width: 38px; height: 38px; flex-basis: 38px; }
       .brand-name { font-size: 14px; }
       .brand-caption { font-size: 9px; }
-      .holiday-countdown { gap: 3px; padding-right: 3px; padding-left: 5px; }
-      .holiday-countdown-copy { max-width: 38px; }
-      .holiday-countdown-name { font-size: 9px; }
-      .holiday-countdown-unit { width: 24px; height: 26px; border-radius: 7px; }
-      .holiday-countdown-unit strong { font-size: 10px; }
-      .holiday-countdown-separator { font-size: 10px; }
-      .holiday-countdown-units { gap: 1px; }
-    }
+}
     @media (hover: none), (pointer: coarse) {
       .tab-button:hover:not([aria-selected="true"]) { color: var(--md-sys-color-on-surface-variant); }
       .tab-button[aria-selected="true"]:hover { color: var(--md-sys-color-on-secondary-container); }
@@ -1291,6 +1251,34 @@
       .fantaclass-join:hover .soft-icon { transform:translateY(-2px) scale(1.04); }
     }
 
+
+    @media (hover:hover) and (pointer:fine) {
+      #todayPanel .side-card.assessment-card:hover,
+      #todayPanel .side-card.notice-card:hover {
+        transform:translateY(-3px);
+        background:var(--md-sys-color-surface-container-low);
+        box-shadow:none;
+      }
+    }
+    #todayPanel .side-card.assessment-card,
+    #todayPanel .side-card.notice-card {
+      transition:transform 160ms var(--motion-standard), background-color 160ms var(--motion-standard);
+    }
+
+
+    @media (max-width:640px) {
+      .top-app-bar { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; min-height:72px; gap:0; padding:8px 16px; }
+      .brand { grid-column:1; grid-row:1; }
+    }
+    @media (hover:hover) and (pointer:fine) {
+      #todayPanel .side-card.assessment-card:hover,
+      #todayPanel .side-card.notice-card:hover {
+        transform:translateY(-3px);
+        background:var(--md-sys-color-surface-container-low);
+        box-shadow:none;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -1304,16 +1292,7 @@
         <span class="brand-copy"><span class="brand-name">Classe</span><span class="brand-caption">Agenda della classe</span></span>
       </button>
 
-      <div class="holiday-countdown" id="holidayCountdown" role="timer" aria-live="off" aria-label="Conto alla rovescia per le prossime vacanze">
-              <span class="holiday-countdown-copy"><span class="holiday-countdown-caption">Prossime vacanze</span><strong class="holiday-countdown-name" id="holidayCountdownName">Natale</strong></span>
-              <span class="holiday-countdown-units" aria-hidden="true">
-                <span class="holiday-countdown-unit"><strong id="holidayCountdownHours">--</strong></span>
-                <span class="holiday-countdown-separator">:</span>
-                <span class="holiday-countdown-unit"><strong id="holidayCountdownMinutes">--</strong></span>
-                <span class="holiday-countdown-separator">:</span>
-                <span class="holiday-countdown-unit"><strong id="holidayCountdownSeconds">--</strong></span>
-              </span>
-            </div>
+      
     </header>
 
       <div class="nav-dock">
@@ -2157,40 +2136,6 @@
     systemColorScheme.addEventListener("change", function() {
       if (selectedMode === "auto") applyPreferences("auto", selectedThemeSeed, false);
     });
-    const schoolBreaks = [
-      {name:"Vacanze di Natale", shortName:"Natale", start:"2026-12-23T00:00:00+01:00"},
-      {name:"Vacanze di Carnevale", shortName:"Carnevale", start:"2027-02-11T00:00:00+01:00"},
-      {name:"Vacanze di Pasqua", shortName:"Pasqua", start:"2027-03-25T00:00:00+01:00"},
-      {name:"Vacanze estive", shortName:"Estate", start:"2027-06-09T00:00:00+02:00"}
-    ];
-    function setCountdownNumber(id, value) {
-      const number = document.getElementById(id);
-      const nextValue = String(value).padStart(2, "0");
-      if (number.textContent === nextValue) return;
-      number.textContent = nextValue;
-      number.classList.remove("roll-down");
-      void number.offsetWidth;
-      number.classList.add("roll-down");
-    }
-    function updateHolidayCountdown() {
-      const now = Date.now();
-      const nextBreak = schoolBreaks.find(function(item) { return Date.parse(item.start) > now; });
-      const countdown = document.getElementById("holidayCountdown");
-      if (!nextBreak) { countdown.hidden = true; return; }
-      countdown.hidden = false;
-      document.getElementById("holidayCountdownName").textContent = nextBreak.shortName || nextBreak.name;
-      countdown.setAttribute("aria-label", "Conto alla rovescia per " + nextBreak.name);
-      const totalSeconds = Math.max(0, Math.floor((Date.parse(nextBreak.start) - now) / 1000));
-      const hours = Math.floor(totalSeconds / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-      setCountdownNumber("holidayCountdownHours", hours);
-      setCountdownNumber("holidayCountdownMinutes", minutes);
-      setCountdownNumber("holidayCountdownSeconds", seconds);
-      countdown.setAttribute("aria-label", "Mancano " + hours + " ore, " + minutes + " minuti e " + seconds + " secondi alle " + nextBreak.name);
-    }
-    updateHolidayCountdown();
-    window.setInterval(updateHolidayCountdown, 1000);
     renderToday();
     loadClassCalendars();
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
