@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 -960 960 960" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" role="img" aria-labelledby="title desc">
   <title id="title">Classe</title>
-  <desc id="desc">Icona del sito Classe con il simbolo della scuola a contorno nero su fondo bianco.</desc>
-  <rect x="0" y="-960" width="960" height="960" rx="280" fill="#FFFFFF"/>
-  <path fill="#000000" d="M479-120 189-279v-240L40-600l439-240 441 240v317h-60v-282l-91 46v240L479-120Zm0-308 315-172-315-169-313 169 313 172Zm0 240 230-127v-168L479-360 249-485v170l230 127Zm1-240Zm-1 74Z"/>
+  <desc id="desc">Tocco di laurea e libro aperto disegnati con un tratto nero essenziale su fondo bianco.</desc>
+  <rect width="192" height="192" fill="#FFFFFF"/>
+  <g fill="none" stroke="#000000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M96 34 24 72l72 38 72-38-72-38Z"/>
+    <path d="M48 96v35c16-8 32-6 48 7 16-13 32-15 48-7V96"/>
+    <path d="M96 110v28"/>
+    <path d="M168 72v44"/>
+  </g>
+  <circle cx="168" cy="122" r="5" fill="#000000"/>
 </svg>
