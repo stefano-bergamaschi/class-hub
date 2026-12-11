@@ -1220,6 +1220,85 @@
       .navigation-settings, .navigation-settings[aria-pressed="true"] { width:46px; height:46px; flex-basis:46px; }
     }
 
+
+    /* Dialoghi: mantengono aria intorno e un margine libero sotto per chiuderli */
+    #eventPage.event-page, #classroomPage.event-page, #fantaclassPage.event-page, #settingsPanel.event-page {
+      padding:28px 28px 78px;
+      backdrop-filter:none;
+    }
+    #eventPage .event-dialog-surface {
+      width:min(92vw, 760px); height:auto; max-height:calc(100dvh - 116px);
+      box-shadow:0 12px 30px rgb(0 0 0 / .14);
+    }
+    #classroomPage .service-dialog-surface, #fantaclassPage .service-dialog-surface, #settingsPanel .service-dialog-surface {
+      width:min(94vw, 1400px); height:min(88dvh, 960px); max-height:calc(100dvh - 116px);
+      box-shadow:0 12px 30px rgb(0 0 0 / .14);
+    }
+    #eventPage .task-completion-row { margin-top:auto; }
+    #todayPanel .overview-grid > .content-surface:hover,
+    #todayPanel .side-card:hover {
+      transform:none; box-shadow:none;
+    }
+    #todayPanel .overview-grid > .content-surface:hover { background:var(--md-sys-color-surface-container-low); }
+    /* Evidenzia la singola materia o il singolo evento, senza colorare tutta la colonna */
+    .lesson-item, .event-row {
+      border-radius:var(--md-sys-shape-corner-md);
+      transition:background-color 150ms var(--motion-standard), transform 150ms var(--motion-standard);
+    }
+    .event-row + .event-row { border-top-color:transparent; }
+    @media (hover:hover) and (pointer:fine) {
+      .lesson-item:hover, .event-row:hover {
+        background:var(--md-sys-color-surface-container-high);
+        transform:translateY(-2px);
+      }
+      #todayPanel .side-card .event-row:hover,
+      #todayPanel .overview-grid .event-row:hover,
+      #calendarPanel .event-row:hover { background:var(--md-sys-color-surface-container-high); }
+    }
+    @media (max-width:640px) {
+      #eventPage.event-page, #classroomPage.event-page, #fantaclassPage.event-page, #settingsPanel.event-page {
+        padding:16px 16px calc(58px + env(safe-area-inset-bottom));
+      }
+      #eventPage .event-dialog-surface {
+        width:100%; height:auto; max-height:calc(100dvh - 90px - env(safe-area-inset-bottom));
+      }
+      #classroomPage .service-dialog-surface, #fantaclassPage .service-dialog-surface, #settingsPanel .service-dialog-surface {
+        width:100%; height:calc(100dvh - 90px - env(safe-area-inset-bottom));
+        max-height:calc(100dvh - 90px - env(safe-area-inset-bottom));
+      }
+    }
+    @media (max-width:380px) {
+      #eventPage.event-page, #classroomPage.event-page, #fantaclassPage.event-page, #settingsPanel.event-page {
+        padding-left:12px; padding-right:12px; padding-bottom:calc(52px + env(safe-area-inset-bottom));
+      }
+    }
+
+
+    /* Le verifiche e gli avvisi evidenziano la riga, senza tingere la scheda intera */
+    @media (hover:hover) and (pointer:fine) {
+      #todayPanel .side-card.assessment-card:hover,
+      #todayPanel .side-card.notice-card:hover {
+        background:var(--md-sys-color-surface-container-low);
+        transform:none; box-shadow:none;
+      }
+      .classroom-course-link:hover,
+      .classroom-open-button:hover:not(:disabled),
+      .fantaclass-join:hover {
+        transform:translateY(-3px);
+      }
+      .classroom-course-link:hover .classroom-course-action,
+      .classroom-open-button:hover .material-symbols-outlined:last-child { transform:translateX(3px); }
+      .fantaclass-join:hover .soft-icon { transform:translateY(-2px) scale(1.04); }
+    }
+    #eventPage .event-dialog-surface {
+      min-height:min(420px, calc(100dvh - 116px));
+    }
+    @media (max-width:640px) {
+      #eventPage .event-dialog-surface {
+        min-height:min(380px, calc(100dvh - 90px - env(safe-area-inset-bottom)));
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -1480,7 +1559,7 @@
     let classroomClosing = false;
     let lastFocusedClassroomElement = null;
     let fantaclassHistoryOpen = false, fantaclassClosing = false, lastFocusedFantaclassElement = null;
-    let settingsHistoryOpen = false, settingsClosing = false, lastFocusedSettingsElement = null;
+    let settingsHistoryOpen = false, settingsClosing = false, lastFocusedSettingsElement = null, settingsCloseTimer = 0;
     const fantaclassAudienceSelection = new Set(["students", "teachers"]);
     const activeTabStorageKey = "class-hub-active-tab";
     function getSavedActiveTab() {
@@ -1745,15 +1824,20 @@
       document.body.style.overflow = "";
       if (lastFocusedFantaclassElement && typeof lastFocusedFantaclassElement.focus === "function") lastFocusedFantaclassElement.focus();
     });
-    settingsPanel.addEventListener("animationend", function(event) {
-      if (event.animationName !== "page-out" || !settingsClosing) return;
+    function finishSettingsClose() {
+      if (!settingsClosing) return;
+      clearTimeout(settingsCloseTimer); settingsCloseTimer = 0;
       settingsPanel.hidden = true; settingsPanel.classList.remove("closing"); settingsClosing = false;
       document.getElementById("appShell").inert = false; document.getElementById("appShell").removeAttribute("aria-hidden");
       document.body.style.overflow = "";
       settingsButton.setAttribute("aria-pressed", "false"); settingsButton.setAttribute("aria-expanded", "false");
-      if (lastFocusedSettingsElement && lastFocusedSettingsElement.focus) lastFocusedSettingsElement.focus();
+      if (lastFocusedSettingsElement && lastFocusedSettingsElement.isConnected && lastFocusedSettingsElement.focus) lastFocusedSettingsElement.focus();
+    }
+    settingsPanel.addEventListener("animationend", function(event) {
+      if (event.target === settingsPanel && event.animationName === "page-out") finishSettingsClose();
     });
     function openSettings() {
+      clearTimeout(settingsCloseTimer); settingsCloseTimer = 0;
       lastFocusedSettingsElement = document.activeElement; settingsClosing = false; settingsPanel.classList.remove("closing");
       try { history.pushState({classHubSettings:true}, "", location.href); settingsHistoryOpen = true; } catch (error) { settingsHistoryOpen = false; }
       settingsPanel.hidden = false; document.getElementById("appShell").inert = true;
@@ -1765,6 +1849,7 @@
       if (settingsPanel.hidden || settingsClosing) return;
       if (settingsHistoryOpen && !fromHistory) history.back();
       settingsHistoryOpen = false; settingsClosing = true; settingsPanel.classList.add("closing");
+      clearTimeout(settingsCloseTimer); settingsCloseTimer = setTimeout(finishSettingsClose, 240);
     }
     function openClassroom() {
       lastFocusedClassroomElement = document.activeElement;
