@@ -1279,6 +1279,19 @@
       }
     }
 
+
+    @media (hover:hover) and (pointer:fine) {
+      #todayPanel .overview-grid > .content-surface:hover {
+        transform:translateY(-3px); background:var(--md-sys-color-surface-container-low); box-shadow:none;
+      }
+      #todayPanel .side-card.assessment-card:hover {
+        transform:translateY(-3px); background:var(--md-sys-color-primary-container); box-shadow:none;
+      }
+      #todayPanel .side-card.notice-card:hover {
+        transform:translateY(-3px); background:var(--md-sys-color-secondary-container); box-shadow:none;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -2021,7 +2034,8 @@
        document.querySelectorAll(".segment-button[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
       if (applyMaterialColors) applyMaterialColors(selectedThemeSeed, effectiveMode);
       const mainColor = getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || selectedThemeSeed;
-      document.querySelector('meta[name="theme-color"]').setAttribute("content", mainColor);
+      const isInstalledApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", isInstalledApp ? "#6750A4" : mainColor);
       try { localStorage.setItem("classe-preferences", JSON.stringify({mode:mode, seed:selectedThemeSeed, version:3})); } catch (error) {}
       if (announce) showToast("Preferenze aggiornate");
     }
