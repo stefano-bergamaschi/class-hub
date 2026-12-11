@@ -657,6 +657,16 @@
     @keyframes panel-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes content-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes page-out { to { opacity: 0; transform: translateY(6px); } }
+    button, a, input, select, textarea, [role="button"], [role="tab"] { -webkit-tap-highlight-color: transparent; }
+    .home-greeting { align-items: center; }
+    .home-greeting h1 { margin: 0; line-height: 1.1; }
+    .home-greeting .date-pill { align-self: center; }
+    @media (max-width: 640px) {
+      .home-greeting { flex-wrap: nowrap; gap: 6px; }
+      .home-greeting h1 { font-size: clamp(27px, 8vw, 32px); letter-spacing: -.8px; white-space: nowrap; }
+      .home-greeting .date-pill { min-height: 40px; margin-top: 0; gap: 5px; padding: 0 9px; font-size: 11px; letter-spacing: -.15px; }
+      .home-greeting .date-pill .material-symbols-outlined { font-size: 15px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
