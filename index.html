@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=account_balance,arrow_back,assignment,brightness_auto,calendar_month,calculate,campaign,check,chevron_right,close,code,computer,dark_mode,emoji_events,filter_list,fitness_center,history_edu,info,language,light_mode,link,menu_book,more_horiz,open_in_new,palette,person,psychology,quiz,school,science,settings,today,translate,undo&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=account_balance,arrow_back,assignment,brightness_auto,calendar_month,calculate,campaign,check,chevron_right,close,code,computer,dark_mode,emoji_events,filter_list,fitness_center,history_edu,info,language,light_mode,link,menu_book,more_horiz,open_in_new,palette,person,psychology,quiz,record_voice_over,school,science,settings,today,translate,undo&display=block">
   <style>
     :root {
       color-scheme: light;
@@ -1091,6 +1091,58 @@
       #eventPage .event-dialog-surface { animation-duration:.01ms; }
       #eventPage.event-page.closing .event-dialog-surface { animation-duration:.01ms; }
     }
+
+    .event-glyph.lesson {
+      background:var(--md-sys-color-surface-container-highest);
+      color:var(--md-sys-color-on-surface-variant);
+    }
+    #classroomPage.event-page, #fantaclassPage.event-page {
+      display:grid; place-items:center; overflow:hidden; padding:24px;
+      background:rgba(0,0,0,.38); backdrop-filter:blur(3px);
+    }
+    #classroomPage .service-dialog-surface, #fantaclassPage .service-dialog-surface {
+      width:min(96vw, 1440px); height:min(92dvh, 1000px); max-height:calc(100dvh - 48px);
+      min-height:0; display:flex; flex-direction:column; overflow:hidden;
+      border-radius:var(--md-sys-shape-corner-xl);
+      background:var(--md-sys-color-surface); color:var(--md-sys-color-on-surface);
+      box-shadow:var(--md-sys-elevation-2);
+      transform-origin:center; animation:service-dialog-in 220ms var(--motion-standard) both;
+    }
+    #classroomPage .event-page-bar, #fantaclassPage .event-page-bar {
+      position:relative; flex:0 0 64px; padding:0 24px;
+      background:var(--md-sys-color-surface-container-low);
+      border-bottom:1px solid var(--md-sys-color-outline-variant); backdrop-filter:none;
+    }
+    #classroomPage .classroom-content, #fantaclassPage .classroom-content {
+      width:auto; min-width:0; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain;
+      margin:0; padding:32px clamp(22px,4vw,56px) 48px;
+    }
+    #classroomPage.closing .service-dialog-surface, #fantaclassPage.closing .service-dialog-surface {
+      animation:service-dialog-shrink 150ms var(--motion-standard) both;
+    }
+    #eventPage .event-dialog-surface {
+      width:min(96vw, 1440px); height:min(92dvh, 1000px); max-height:calc(100dvh - 48px);
+    }
+    #eventPage .event-detail-content { padding:clamp(28px,5vw,56px) clamp(22px,6vw,64px) 44px; }
+    @keyframes service-dialog-in { from { opacity:.9; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes service-dialog-shrink { to { opacity:0; transform:translateY(5px) scale(.92); } }
+    @media (max-width: 640px) {
+      #classroomPage.event-page, #fantaclassPage.event-page { padding:10px; }
+      #classroomPage .service-dialog-surface, #fantaclassPage .service-dialog-surface {
+        width:100%; height:calc(100dvh - 20px); max-height:calc(100dvh - 20px);
+        border-radius:var(--md-sys-shape-corner-xl);
+      }
+      #classroomPage .event-page-bar, #fantaclassPage .event-page-bar { flex-basis:56px; padding:0 12px; }
+      #classroomPage .classroom-content, #fantaclassPage .classroom-content { padding:24px 18px calc(88px + env(safe-area-inset-bottom)); }
+      #eventPage.event-page { padding:10px; }
+      #eventPage .event-dialog-surface { width:100%; height:calc(100dvh - 20px); max-height:calc(100dvh - 20px); }
+      #eventPage .event-detail-content { padding:28px 20px calc(28px + env(safe-area-inset-bottom)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #classroomPage.closing .service-dialog-surface, #fantaclassPage.closing .service-dialog-surface {
+        animation-duration:.01ms;
+      }
+    }
 </style>
 </head>
 <body>
@@ -1261,6 +1313,7 @@
   </section>
 
   <section class="event-page classroom-page" id="classroomPage" role="dialog" aria-modal="true" aria-labelledby="classroomPageTitle" hidden>
+    <div class="service-dialog-surface">
     <header class="event-page-bar">
       <button class="icon-button" id="classroomBack" type="button" aria-label="Torna ad Altro">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
@@ -1282,9 +1335,11 @@
         <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/MjA3OTU4NTEzMTAx" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">translate</span></span><span class="classroom-course-copy"><strong>Inglese</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
       </div>
     </div>
+    </div>
   </section>
 
   <section class="event-page classroom-page fantaclass-page" id="fantaclassPage" role="dialog" aria-modal="true" aria-labelledby="fantaclassPageTitle" hidden>
+    <div class="service-dialog-surface">
     <header class="event-page-bar"><button class="icon-button" id="fantaclassBack" type="button" aria-label="Torna ad Altro"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button><span class="event-page-bar-title" id="fantaclassPageTitle">FantaClasse</span></header>
     <div class="classroom-content fantaclass-content">
       <div class="page-header"><div><h1>FantaClasse</h1><p class="page-description">Bonus e malus del campionato di classe.</p></div></div>
@@ -1300,6 +1355,7 @@
           </div>
         </div><div id="fantaclassRuleList" class="fantaclass-rule-groups" aria-live="polite"></div>
       </section>
+    </div>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1330,6 +1386,7 @@
     let completedTasks = new Set();
     try { completedTasks = new Set(JSON.parse(localStorage.getItem("classe-completed-tasks") || "[]")); } catch (error) { completedTasks = new Set(); }
     let activeEventId = null;
+    let completedTasksChangedWhileEventOpen = false;
     let eventHistoryOpen = false;
     let eventClosing = false;
     let classroomHistoryOpen = false;
@@ -1468,10 +1525,30 @@
       if (e.kind === "lesson" && e.description) return 'Compito · ' + taskDescriptionMarkup(e);
       return escapeHtml(eventSupport(e));
     }
+    function eventGlyphName(e) {
+      if (e.kind === "lesson") {
+        const subject = String(e.title || "").toLocaleLowerCase("it");
+        const subjectIcons = [
+          ["educazione fisica", "fitness_center"],
+          ["fisica", "science"],
+          ["matematica", "calculate"],
+          ["arte", "palette"],
+          ["italiano", "menu_book"],
+          ["informatica", "code"],
+          ["filosofia", "psychology"],
+          ["storia", "history_edu"],
+          ["scienze", "science"],
+          ["inglese", "translate"]
+        ];
+        const match = subjectIcons.find(function(entry) { return subject.includes(entry[0]); });
+        return match ? match[1] : "menu_book";
+      }
+      if (e.kind === "assessment") return e.examKind === "Interrogazione" ? "record_voice_over" : "quiz";
+      return "campaign";
+    }
     function eventGlyph(e) {
-      const glyph = e.kind === "lesson" ? "menu_book" : (e.kind === "assessment" ? "quiz" : "campaign");
-      const klass = e.kind === "lesson" ? "" : e.kind;
-      return '<span class="event-glyph ' + klass + '">' + icon(glyph) + '</span>';
+      const klass = e.kind === "lesson" ? "lesson" : (e.kind === "assessment" ? "assessment" : "notice");
+      return '<span class="event-glyph ' + klass + '">' + icon(eventGlyphName(e)) + '</span>';
     }
     function eventRow(e) {
       return '<button class="event-row" type="button" data-event-id="' + escapeHtml(e.id) + '" aria-label="' + escapeHtml(e.title + ", " + formatDate(e.date) + ", " + eventSupport(e)) + '">' +
@@ -1503,6 +1580,7 @@
       if (!e) return;
       lastFocusedElement = document.activeElement;
       activeEventId = e.id;
+      completedTasksChangedWhileEventOpen = false;
       eventClosing = false;
       eventPage.classList.remove("closing");
       try {
@@ -1511,7 +1589,7 @@
       } catch (error) { eventHistoryOpen = false; }
       const category = document.getElementById("detailCategory");
       category.className = "detail-category" + (e.kind === "assessment" ? " assessment" : "");
-      category.innerHTML = icon(e.kind === "lesson" ? "menu_book" : (e.kind === "assessment" ? "quiz" : "campaign")) + escapeHtml(kindNames[e.kind]);
+      category.innerHTML = icon(eventGlyphName(e)) + escapeHtml(kindNames[e.kind]);
       document.getElementById("detailTitle").textContent = e.title;
       const dateText = capitalized(formatDate(e.date, {weekday:"long", day:"numeric", month:"long", year:"numeric"}));
       document.getElementById("detailDate").innerHTML = icon("calendar_month") + "<span>" + escapeHtml(dateText) + "</span>";
@@ -1549,7 +1627,14 @@
       document.getElementById("appShell").inert = false;
       document.getElementById("appShell").removeAttribute("aria-hidden");
       document.body.style.overflow = "";
-      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
+      let focusTarget = lastFocusedElement;
+      if (completedTasksChangedWhileEventOpen) {
+        renderToday();
+        renderCalendar();
+        completedTasksChangedWhileEventOpen = false;
+        focusTarget = Array.from(document.querySelectorAll("[data-event-id]")).find(function(element) { return element.dataset.eventId === activeEventId; }) || lastFocusedElement;
+      }
+      if (focusTarget && focusTarget.isConnected && typeof focusTarget.focus === "function") focusTarget.focus();
     });
     function openFantaclass() {
       lastFocusedFantaclassElement = document.activeElement;
@@ -1839,6 +1924,8 @@
     classroomOpenButton.addEventListener("click", openClassroom);
     fantaclassOpenButton.addEventListener("click", openFantaclass);
     document.getElementById("fantaclassBack").addEventListener("click", function() { closeFantaclass(false); });
+    classroomPage.addEventListener("click", function(event) { if (event.target === classroomPage) closeClassroom(false); });
+    fantaclassPage.addEventListener("click", function(event) { if (event.target === fantaclassPage) closeFantaclass(false); });
     document.querySelectorAll("[data-fantaclass-audience]").forEach(function(button) {
       button.addEventListener("click", function() {
         const audience = button.dataset.fantaclassAudience;
@@ -1857,8 +1944,7 @@
       if (!e || e.kind !== "lesson" || !e.description) return;
       if (completedTasks.has(e.id)) completedTasks.delete(e.id); else completedTasks.add(e.id);
       try { localStorage.setItem("classe-completed-tasks", JSON.stringify(Array.from(completedTasks))); } catch (error) {}
-      renderToday();
-      renderCalendar();
+      completedTasksChangedWhileEventOpen = true;
       const completed = isTaskCompleted(e);
       document.getElementById("detailDescriptionText").classList.toggle("task-completed", completed);
       const button = document.getElementById("taskCompletionButton");
