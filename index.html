@@ -1432,7 +1432,7 @@
       button.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
       button.setAttribute("aria-pressed", String(completed));
     });
-    document.addEventListener("keydown", function(event) { if (event.key === "Escape" && !eventPage.hidden) closeEvent(); });
+    document.addEventListener("keydown", function(event) { if (event.key !== "Escape") return; if (!eventPage.hidden) closeEvent(); else if (!classroomPage.hidden) closeClassroom(false); });
     settingsButton.addEventListener("click", function() { activateTab("settings", false); });
     document.querySelector(".segmented-control").addEventListener("click", function(event) {
       const button = event.target.closest("[data-mode]");
