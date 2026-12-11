@@ -1143,6 +1143,83 @@
         animation-duration:.01ms;
       }
     }
+
+    /* Dialoghi coerenti: ampi, ma sempre separati dai bordi dello schermo */
+    #settingsPanel.event-page {
+      display:grid; place-items:center; overflow:hidden; padding:24px;
+      background:rgba(0,0,0,.38); backdrop-filter:blur(3px);
+    }
+    #settingsPanel .service-dialog-surface {
+      width:min(96vw, 1440px); height:min(92dvh, 1000px); max-height:calc(100dvh - 48px);
+      min-height:0; display:flex; flex-direction:column; overflow:hidden;
+      border-radius:var(--md-sys-shape-corner-xl);
+      background:var(--md-sys-color-surface); color:var(--md-sys-color-on-surface);
+      box-shadow:var(--md-sys-elevation-2);
+      animation:service-dialog-in 220ms var(--motion-standard) both;
+    }
+    #settingsPanel .event-page-bar { position:relative; flex:0 0 64px; padding:0 24px; background:var(--md-sys-color-surface-container-low); border-bottom:1px solid var(--md-sys-color-outline-variant); }
+    #settingsPanel .settings-dialog-content { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:30px 24px 48px; }
+    #settingsPanel .page-header, #settingsPanel .settings-body { width:min(100%, 760px); margin-left:auto; margin-right:auto; }
+    #settingsPanel.closing .service-dialog-surface { animation:service-dialog-shrink 150ms var(--motion-standard) both; }
+    @media (max-width:640px) {
+      #eventPage.event-page, #classroomPage.event-page, #fantaclassPage.event-page, #settingsPanel.event-page { padding:16px; }
+      #eventPage .event-dialog-surface, #classroomPage .service-dialog-surface, #fantaclassPage .service-dialog-surface, #settingsPanel .service-dialog-surface {
+        width:100%; height:calc(100dvh - 32px); max-height:calc(100dvh - 32px);
+        border-radius:var(--md-sys-shape-corner-xl);
+      }
+      #eventPage .event-page-bar, #classroomPage .event-page-bar, #fantaclassPage .event-page-bar, #settingsPanel .event-page-bar { padding-left:16px; padding-right:16px; }
+      #settingsPanel .settings-dialog-content { padding:24px 18px calc(32px + env(safe-area-inset-bottom)); }
+      #eventPage .event-detail-content { padding:24px 18px calc(20px + env(safe-area-inset-bottom)); }
+      #eventPage .task-completion-row { padding-top:12px; }
+    }
+    /* Lo stato completato resta in fondo al popup e allineato a destra */
+    #eventPage .event-detail-content { display:flex; flex-direction:column; }
+    #eventPage .detail-description { flex:1 0 auto; }
+    #eventPage .task-completion-row {
+      position:sticky; bottom:0; z-index:2; flex:0 0 auto; margin-top:auto;
+      justify-content:flex-end; padding:16px 0 4px;
+      background:linear-gradient(to bottom, transparent, var(--md-sys-color-surface) 24%);
+    }
+    #eventPage .task-completion-row[hidden] { display:none !important; }
+    /* Stesso movimento e stessa tinta neutra per i riquadri della Home */
+    @media (hover:hover) and (pointer:fine) {
+      #todayPanel .overview-grid > .content-surface:hover,
+      #todayPanel .side-card:hover,
+      #calendarPanel .filters-area:hover { transform:translateY(-2px); }
+      #todayPanel .overview-grid > .content-surface:hover,
+      #todayPanel .side-card:hover { background:var(--md-sys-color-surface-container-low); }
+      #todayPanel .side-card .event-row:hover,
+      #todayPanel .overview-grid .event-row:hover { background:var(--md-sys-color-surface-container-high); }
+    }
+    @media (hover:none), (pointer:coarse) {
+      #todayPanel .overview-grid > .content-surface:active,
+      #todayPanel .side-card:active,
+      #calendarPanel .filters-area:active { transform:scale(.995); }
+    }
+    /* Ingrandimento leggero della barra su mobile e impostazioni come pulsante circolare */
+    .navigation-settings {
+      width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center;
+      padding:0; border:0; border-radius:50%; background:transparent;
+      color:var(--md-sys-color-on-surface-variant); transition:transform 180ms var(--motion-standard), background-color 180ms var(--motion-standard), color 180ms var(--motion-standard);
+    }
+    .navigation-settings .material-symbols-outlined { display:inline-block; font-size:22px; }
+    .navigation-settings[aria-pressed="true"] { width:48px; height:48px; gap:0; background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); }
+    .navigation-settings-label { display:none !important; }
+    @media (max-width:640px) {
+      .primary-tabs { height:62px; }
+      .tab-button { height:50px; }
+      .tab-button[aria-selected="true"] { height:56px; }
+      .settings-dock { height:62px; min-width:62px; padding:5px; }
+      .navigation-settings, .navigation-settings[aria-pressed="true"] { width:52px; height:52px; flex-basis:52px; }
+    }
+    @media (max-width:380px) {
+      .primary-tabs { height:58px; }
+      .tab-button { height:46px; }
+      .tab-button[aria-selected="true"] { height:50px; }
+      .settings-dock { height:54px; min-width:54px; padding:4px; }
+      .navigation-settings, .navigation-settings[aria-pressed="true"] { width:46px; height:46px; flex-basis:46px; }
+    }
+
 </style>
 </head>
 <body>
@@ -1181,8 +1258,8 @@
         </button>
         </nav>
         <div class="settings-dock">
-          <button class="icon-button navigation-settings" id="settingsButton" type="button" aria-label="Impostazioni" aria-controls="settingsPanel" aria-pressed="false" title="Impostazioni">
-            <span class="material-symbols-outlined" aria-hidden="true">settings</span><span class="navigation-settings-label">Impostazioni</span>
+          <button class="icon-button navigation-settings" id="settingsButton" type="button" aria-label="Impostazioni" aria-controls="settingsPanel" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false" title="Impostazioni">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
           </button>
         </div>
       </div>
@@ -1269,7 +1346,18 @@
           </section>
         </div>
       </section>
-  <section class="settings-panel" id="settingsPanel" role="region" aria-labelledby="settingsTitle" hidden>
+  
+    </main>
+    <footer class="app-footer">Designed by Stefano Bergamaschi</footer>
+  </div>
+
+<section class="event-page settings-dialog-page" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="service-dialog-surface">
+      <header class="event-page-bar">
+        <button class="icon-button" id="settingsBack" type="button" aria-label="Chiudi impostazioni"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button>
+        <span class="event-page-bar-title">Impostazioni</span>
+      </header>
+      <div class="settings-dialog-content">
     <div class="page-header">
       <div><h1 id="settingsTitle">Impostazioni</h1><p class="page-description">Personalizza l’aspetto dell’agenda.</p></div>
     </div>
@@ -1291,10 +1379,9 @@
       </section>
       <p class="settings-saved">Le preferenze vengono salvate su questo dispositivo.</p>
     </div>
-  </section>
-    </main>
-    <footer class="app-footer">Designed by Stefano Bergamaschi</footer>
   </div>
+    </div>
+  </section>
 
   <section class="event-page" id="eventPage" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
     <div class="event-dialog-surface">
@@ -1307,7 +1394,7 @@
       <div class="detail-heading-line"><span class="detail-category" id="detailCategory"></span><div class="detail-date-line" id="detailDate"></div></div>
       <h1 id="detailTitle"></h1>
       <section class="detail-description" id="detailDescription"><p id="detailDescriptionText"></p></section>
-      <div class="task-completion-row"><button class="task-completion-button" id="taskCompletionButton" type="button" hidden></button></div>
+      <div class="task-completion-row" id="taskCompletionRow"><button class="task-completion-button" id="taskCompletionButton" type="button" hidden></button></div>
     </div>
     </div>
   </section>
@@ -1393,12 +1480,13 @@
     let classroomClosing = false;
     let lastFocusedClassroomElement = null;
     let fantaclassHistoryOpen = false, fantaclassClosing = false, lastFocusedFantaclassElement = null;
+    let settingsHistoryOpen = false, settingsClosing = false, lastFocusedSettingsElement = null;
     const fantaclassAudienceSelection = new Set(["students", "teachers"]);
     const activeTabStorageKey = "class-hub-active-tab";
     function getSavedActiveTab() {
       try {
         const saved = sessionStorage.getItem(activeTabStorageKey);
-        return ["today", "calendar", "other", "settings"].includes(saved) ? saved : "today";
+        return ["today", "calendar", "other"].includes(saved) ? saved : "today";
       } catch (error) { return "today"; }
     }
     let activeTab = getSavedActiveTab();
@@ -1601,6 +1689,7 @@
       descriptionText.classList.toggle("task-completed", hasTask && isTaskCompleted(e));
       const completionButton = document.getElementById("taskCompletionButton");
       completionButton.hidden = !hasTask;
+      document.getElementById("taskCompletionRow").hidden = !hasTask;
       if (hasTask) {
         const completed = isTaskCompleted(e);
         completionButton.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
@@ -1656,6 +1745,27 @@
       document.body.style.overflow = "";
       if (lastFocusedFantaclassElement && typeof lastFocusedFantaclassElement.focus === "function") lastFocusedFantaclassElement.focus();
     });
+    settingsPanel.addEventListener("animationend", function(event) {
+      if (event.animationName !== "page-out" || !settingsClosing) return;
+      settingsPanel.hidden = true; settingsPanel.classList.remove("closing"); settingsClosing = false;
+      document.getElementById("appShell").inert = false; document.getElementById("appShell").removeAttribute("aria-hidden");
+      document.body.style.overflow = "";
+      settingsButton.setAttribute("aria-pressed", "false"); settingsButton.setAttribute("aria-expanded", "false");
+      if (lastFocusedSettingsElement && lastFocusedSettingsElement.focus) lastFocusedSettingsElement.focus();
+    });
+    function openSettings() {
+      lastFocusedSettingsElement = document.activeElement; settingsClosing = false; settingsPanel.classList.remove("closing");
+      try { history.pushState({classHubSettings:true}, "", location.href); settingsHistoryOpen = true; } catch (error) { settingsHistoryOpen = false; }
+      settingsPanel.hidden = false; document.getElementById("appShell").inert = true;
+      document.getElementById("appShell").setAttribute("aria-hidden", "true"); document.body.style.overflow = "hidden";
+      settingsButton.setAttribute("aria-pressed", "true"); settingsButton.setAttribute("aria-expanded", "true");
+      document.getElementById("settingsBack").focus();
+    }
+    function closeSettings(fromHistory) {
+      if (settingsPanel.hidden || settingsClosing) return;
+      if (settingsHistoryOpen && !fromHistory) history.back();
+      settingsHistoryOpen = false; settingsClosing = true; settingsPanel.classList.add("closing");
+    }
     function openClassroom() {
       lastFocusedClassroomElement = document.activeElement;
       classroomClosing = false;
@@ -1771,20 +1881,17 @@
       const isToday = name === "today";
       const isCalendar = name === "calendar";
       const isOther = name === "other";
-      const isSettings = name === "settings";
       todayTab.setAttribute("aria-selected", String(isToday));
       todayTab.tabIndex = isToday ? 0 : -1;
       calendarTab.setAttribute("aria-selected", String(isCalendar));
       calendarTab.tabIndex = isCalendar ? 0 : -1;
       otherTab.setAttribute("aria-selected", String(isOther));
       otherTab.tabIndex = isOther ? 0 : -1;
-      settingsButton.setAttribute("aria-pressed", String(isSettings));
       todayPanel.hidden = !isToday;
       calendarPanel.hidden = !isCalendar;
       otherPanel.hidden = !isOther;
-      settingsPanel.hidden = !isSettings;
       if (isCalendar) renderCalendar();
-      if (shouldFocus) (isToday ? todayTab : (isCalendar ? calendarTab : (isOther ? otherTab : settingsButton))).focus();
+      if (shouldFocus) (isToday ? todayTab : (isCalendar ? calendarTab : otherTab)).focus();
       window.scrollTo({top:0, behavior:"smooth"});
     }
     function showToast(message) {
@@ -1920,6 +2027,7 @@
       if (!eventPage.hidden) closeEvent(true);
       if (!classroomPage.hidden) closeClassroom(true);
       if (!fantaclassPage.hidden) closeFantaclass(true);
+      if (!settingsPanel.hidden) closeSettings(true);
     });
     classroomOpenButton.addEventListener("click", openClassroom);
     fantaclassOpenButton.addEventListener("click", openFantaclass);
@@ -1951,8 +2059,10 @@
       button.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
       button.setAttribute("aria-pressed", String(completed));
     });
-    document.addEventListener("keydown", function(event) { if (event.key !== "Escape") return; if (!eventPage.hidden) closeEvent(); else if (!classroomPage.hidden) closeClassroom(false); else if (!fantaclassPage.hidden) closeFantaclass(false); });
-    settingsButton.addEventListener("click", function() { activateTab("settings", false); });
+    document.addEventListener("keydown", function(event) { if (event.key !== "Escape") return; if (!eventPage.hidden) closeEvent(); else if (!classroomPage.hidden) closeClassroom(false); else if (!fantaclassPage.hidden) closeFantaclass(false); else if (!settingsPanel.hidden) closeSettings(false); });
+    settingsButton.addEventListener("click", openSettings);
+    document.getElementById("settingsBack").addEventListener("click", function() { closeSettings(false); });
+    settingsPanel.addEventListener("click", function(event) { if (event.target === settingsPanel) closeSettings(false); });
     document.querySelector(".segmented-control").addEventListener("click", function(event) {
       const button = event.target.closest("[data-mode]");
       if (button) applyPreferences(button.dataset.mode, selectedThemeSeed, true);
