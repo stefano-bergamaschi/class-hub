@@ -829,45 +829,126 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   
-    /* Shared visual language across Home, Calendario, Altro and Impostazioni */
-    :root { --motion-standard: cubic-bezier(.2,.8,.2,1); }
+    /* Shared component contract: consistent Material 3 spacing, color and feedback */
+    :root {
+      --motion-standard: cubic-bezier(.2,.8,.2,1);
+      --ui-row-height: 78px;
+      --ui-control-height: 44px;
+      --ui-card-radius: var(--md-sys-shape-corner-xl);
+      --ui-press-scale: .985;
+    }
     .content-surface, .event-list, .filters-area, .calendar-empty, .settings-body,
     .side-card, .fantaclass-rule, .classroom-course-link {
+      border-radius: var(--ui-card-radius);
       transition-property: background-color, color, border-color, transform, box-shadow;
       transition-duration: 180ms;
       transition-timing-function: var(--motion-standard);
     }
+    .content-surface, .event-list, .filters-area, .settings-body, .calendar-empty,
+    .fantaclass-rule, .classroom-course-link { box-shadow: none; }
+    .content-surface, .event-list, .filters-area, .settings-body, .calendar-empty,
+    .fantaclass-rule, .classroom-course-link { background-color: var(--md-sys-color-surface-container-low); }
     .side-card { box-shadow: none; }
-    .side-card:hover { box-shadow: none; transform: translateY(-2px); }
-    .fantaclass-rule { border: 0; box-shadow: none; }
-    .fantaclass-rule:hover { box-shadow: none; }
-    .classroom-course-link { box-shadow: none !important; }
-    .content-surface, .event-list, .filters-area, .calendar-empty, .settings-body, .fantaclass-rule {
-      border-radius: var(--md-sys-shape-corner-xl);
+    .filter-chip, .segment-button, .text-button { min-height: var(--ui-control-height); }
+    .filter-chip, .segment-button, .text-button, .task-completion-button,
+    .icon-button, .tab-button, .navigation-settings, .classroom-open-button,
+    .classroom-course-link, .lesson-item, .event-row, .side-card-button {
+      -webkit-tap-highlight-color: transparent;
+      transition-timing-function: var(--motion-standard);
     }
-    .top-app-bar, .event-page-bar, .settings-head {
-      color: var(--md-sys-color-on-surface);
-      border-color: var(--md-sys-color-outline-variant);
+    .lesson-list { padding: 0 8px 8px; }
+    .lesson-item, .event-row {
+      min-height: var(--ui-row-height);
+      transition: background-color 160ms var(--motion-standard), transform 150ms var(--motion-standard);
     }
-    .icon-button:focus-visible, .tab-button:focus-visible, .filter-chip:focus-visible,
-    .segment-button:focus-visible, .text-button:focus-visible, .side-card-button:focus-visible,
-    .classroom-open-button:focus-visible, .task-completion-button:focus-visible {
+    .lesson-item { padding-top: 14px; padding-bottom: 14px; }
+    .event-row { padding-top: 14px; padding-bottom: 14px; position: relative; }
+    .event-row + .event-row { border-top: 0; }
+    .event-row + .event-row::before {
+      content: ""; position: absolute; top: 0; left: 72px; right: 20px; height: 1px;
+      background: var(--md-sys-color-outline-variant);
+    }
+    .lesson-item + .lesson-item::before { top: 0; left: 64px; }
+    .side-card { transition: background-color 180ms var(--motion-standard), transform 180ms var(--motion-standard); }
+    .side-card-button { transition: opacity 150ms var(--motion-standard), transform 150ms var(--motion-standard); }
+    .fantaclass-rule { min-height: var(--ui-row-height); transition: background-color 180ms var(--motion-standard), transform 180ms var(--motion-standard); }
+    .classroom-course-link { transition: background-color 180ms var(--motion-standard), transform 180ms var(--motion-standard); }
+    .classroom-course-link .soft-icon, .classroom-course-action { transition: none; }
+    .classroom-open-button:disabled { opacity: .62; cursor: not-allowed; transform: none; }
+    .button:focus-visible, button:focus-visible, a:focus-visible,
+    [role="button"]:focus-visible, [role="tab"]:focus-visible {
       outline: 3px solid var(--md-sys-color-primary);
       outline-offset: 3px;
     }
-    .lesson-item, .event-row, .side-card-button, .classroom-open-button,
-    .task-completion-button, .filter-chip, .segment-button, .text-button {
-      transition-timing-function: var(--motion-standard);
-    }
-    .side-card-button, .classroom-open-button, .task-completion-button,
-    .filter-chip, .segment-button, .text-button { -webkit-tap-highlight-color: transparent; }
+    .side-card-button:focus-visible { outline-offset: 3px; }
     @media (hover: hover) and (pointer: fine) {
-      .side-card:hover { background-color: color-mix(in srgb, currentColor 5%, var(--md-sys-color-surface-container)); }
-      .fantaclass-rule:hover { background: var(--md-sys-color-surface-container); transform: translateY(-2px); }
+      .side-card:hover { transform: translateY(-2px); }
+      .side-card.assessment-card:hover {
+        background: color-mix(in srgb, var(--md-sys-color-primary-container) 90%, var(--md-sys-color-on-primary-container));
+      }
+      .side-card.notice-card:hover {
+        background: color-mix(in srgb, var(--md-sys-color-secondary-container) 90%, var(--md-sys-color-on-secondary-container));
+      }
+      .side-card-button:hover { opacity: .88; transform: none; }
+      .lesson-item:hover, .event-row:hover { background: var(--md-sys-color-surface-container-high); }
+      .lesson-item:active, .event-row:active { transform: scale(var(--ui-press-scale)); }
+      .classroom-course-link:hover, .fantaclass-rule:hover, .side-card:hover, #otherPanel .content-surface:hover {
+        transform: translateY(-2px);
+      }
+      .classroom-course-link:hover, .fantaclass-rule:hover {
+        background: var(--md-sys-color-surface-container);
+      }
+      .classroom-course-link:hover .soft-icon, .classroom-course-link:hover .classroom-course-action {
+        transform: none;
+      }
+    }
+    .filter-chip, .segment-button { transition-property: transform, background-color, color, border-color; }
+    @media (hover: hover) and (pointer: fine) {
+      .filter-chip:hover, .segment-button:hover { background: var(--md-sys-color-surface-container-high); }
+      .filter-chip[aria-pressed="true"]:hover, .segment-button[aria-pressed="true"]:hover {
+        background: color-mix(in srgb, var(--md-sys-color-secondary-container) 88%, var(--md-sys-color-primary) 12%);
+      }
+    }
+    .filter-chip, .segment-button, .text-button, .task-completion-button,
+    .icon-button, .classroom-open-button {
+      transition: transform 150ms var(--motion-standard), background-color 160ms var(--motion-standard),
+        color 160ms var(--motion-standard), border-color 160ms var(--motion-standard), box-shadow 160ms var(--motion-standard);
+    }
+    .filter-chip:active:not(:disabled), .segment-button:active:not(:disabled),
+    .text-button:active:not(:disabled), .task-completion-button:active:not(:disabled),
+    .icon-button:active:not(:disabled), .classroom-open-button:active:not(:disabled),
+    .tab-button:active:not(:disabled), .navigation-settings:active:not(:disabled),
+    .classroom-course-link:active, .side-card-button:active {
+      transform: scale(var(--ui-press-scale));
+    }
+    @media (hover: none), (pointer: coarse) {
+      .tab-button:hover:not([aria-selected="true"]) { color: var(--md-sys-color-on-surface-variant); background: transparent; }
+      .tab-button[aria-selected="true"]:hover { color: var(--md-sys-color-on-secondary-container); background: var(--md-sys-color-secondary-container); }
+      .icon-button:hover:not(.navigation-settings[aria-pressed="true"]) { background: transparent; color: var(--md-sys-color-on-surface-variant); }
+      .navigation-settings[aria-pressed="true"]:hover { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+      .lesson-item:hover, .event-row:hover { background: transparent; }
+      .side-card:hover, #otherPanel .content-surface:hover { transform: none; }
+      .side-card.assessment-card:hover { background: var(--md-sys-color-primary-container); }
+      .side-card.notice-card:hover { background: var(--md-sys-color-secondary-container); }
+      .side-card-button:hover { opacity: 1; }
+      #otherPanel .content-surface:hover { background: var(--md-sys-color-surface-container-low); }
+      .classroom-course-link:hover, .fantaclass-rule:hover { transform: none; background: var(--md-sys-color-surface-container-low); }
+      .classroom-course-link:hover .soft-icon, .classroom-course-link:hover .classroom-course-action { transform: none; }
+      .classroom-open-button:hover:not(:disabled) { transform: none; background: var(--md-sys-color-secondary-container); }
+      .text-button:hover { background: transparent; }
+      .filter-chip:hover:not([aria-pressed="true"]) { background: transparent; }
+      .filter-chip[aria-pressed="true"]:hover { background: var(--md-sys-color-secondary-container); }
+      .task-completion-button:hover { box-shadow: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .side-card:hover, .fantaclass-rule:hover { transform: none; }
+      .side-card:hover, .content-surface:hover, .classroom-course-link:hover,
+      .fantaclass-rule:hover, .lesson-item:active, .event-row:active { transform: none; }
     }
+    @keyframes page-in { from { opacity: .88; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes classroom-page-in { from { opacity: .88; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes content-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes other-card-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes classroom-card-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
