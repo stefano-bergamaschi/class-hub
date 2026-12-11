@@ -1930,7 +1930,18 @@
         if (!eventIsNotFinished(e, now)) return false;
         if (e.kind === "lesson") return showSubjects || (showHomework && Boolean(e.description));
         return activeFilters.has(e.kind);
-      }).sort(function(a,b) { return a.date.localeCompare(b.date); });
+      }).sort(function(a, b) {
+        const byDate = a.date.localeCompare(b.date);
+        if (byDate) return byDate;
+        const aAllDay = !a.startDateTime;
+        const bAllDay = !b.startDateTime;
+        if (aAllDay !== bAllDay) return aAllDay ? 1 : -1;
+        if (!aAllDay) {
+          const byStart = Date.parse(a.startDateTime) - Date.parse(b.startDateTime);
+          if (byStart) return byStart;
+        }
+        return String(a.title || "").localeCompare(String(b.title || ""), "it");
+      });
       const caption = activeFilters.size === 4 ? "Tutti i contenuti" : (activeFilters.size === 0 ? "Nessun filtro attivo" : Array.from(activeFilters).map(function(k) { return filterNames[k]; }).join(" · "));
       document.getElementById("filterCaption").textContent = caption;
       if (!visible.length) {
