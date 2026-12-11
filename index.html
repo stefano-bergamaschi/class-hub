@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#6750A4">
+  <meta name="theme-color" content="#FEF7FF">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="Agenda della classe: materie, compiti, verifiche e avvisi.">
   <title>Classe · Agenda della classe</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -1292,6 +1293,19 @@
       }
     }
 
+
+    @media (hover:hover) and (pointer:fine) {
+      #todayPanel .overview-grid > .content-surface:hover {
+        transform:translateY(-3px); background-color:var(--md-sys-color-surface-container-low) !important; box-shadow:none;
+      }
+      #todayPanel .side-card.assessment-card:hover {
+        transform:translateY(-3px); background-color:var(--md-sys-color-primary-container) !important; box-shadow:none;
+      }
+      #todayPanel .side-card.notice-card:hover {
+        transform:translateY(-3px); background-color:var(--md-sys-color-secondary-container) !important; box-shadow:none;
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -1940,7 +1954,9 @@
           const byStart = Date.parse(a.startDateTime) - Date.parse(b.startDateTime);
           if (byStart) return byStart;
         }
-        return String(a.title || "").localeCompare(String(b.title || ""), "it");
+        const kindOrder = {lesson:0, assessment:1, notice:2};
+        const byKind = kindOrder[a.kind] - kindOrder[b.kind];
+        return byKind || String(a.title || "").localeCompare(String(b.title || ""), "it");
       });
       const caption = activeFilters.size === 4 ? "Tutti i contenuti" : (activeFilters.size === 0 ? "Nessun filtro attivo" : Array.from(activeFilters).map(function(k) { return filterNames[k]; }).join(" · "));
       document.getElementById("filterCaption").textContent = caption;
@@ -2044,9 +2060,10 @@
       document.getElementById("themeHue").value = String(hueFromColor(selectedThemeSeed));
        document.querySelectorAll(".segment-button[data-mode]").forEach(function(button) { button.setAttribute("aria-pressed", String(button.dataset.mode === mode)); });
       if (applyMaterialColors) applyMaterialColors(selectedThemeSeed, effectiveMode);
-      const mainColor = getComputedStyle(root).getPropertyValue("--md-sys-color-primary").trim() || selectedThemeSeed;
-      const isInstalledApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      document.querySelector('meta[name="theme-color"]').setAttribute("content", isInstalledApp ? "#6750A4" : mainColor);
+      const mainColor = getComputedStyle(root).getPropertyValue("--md-sys-color-surface").trim() || (effectiveMode === "dark" ? "#141218" : "#FEF7FF");
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", mainColor);
+      const appleStatusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (appleStatusBar) appleStatusBar.setAttribute("content", effectiveMode === "dark" ? "black" : "default");
       try { localStorage.setItem("classe-preferences", JSON.stringify({mode:mode, seed:selectedThemeSeed, version:3})); } catch (error) {}
       if (announce) showToast("Preferenze aggiornate");
     }
