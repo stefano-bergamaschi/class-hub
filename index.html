@@ -951,6 +951,79 @@
     @keyframes content-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes other-card-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes classroom-card-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Matching motion and color for every interactive element */
+    #otherPanel .content-surface .soft-icon {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      transition: transform 180ms var(--motion-standard), background-color 180ms var(--motion-standard), color 180ms var(--motion-standard);
+    }
+    .tab-button, .navigation-settings {
+      transition-property: transform, color, gap, padding, background-color, height;
+      transition-duration: 180ms;
+      transition-timing-function: var(--motion-standard);
+    }
+    .icon-button, .filter-chip, .segment-button, .text-button, .task-completion-button,
+    .classroom-open-button, .classroom-course-link, .lesson-item, .event-row,
+    .side-card, .side-card-button, .content-surface, .fantaclass-rule {
+      will-change: auto;
+    }
+    .fantaclass-points, .event-glyph, .side-card-arrow, .classroom-course-link .soft-icon,
+    .classroom-course-action, .classroom-open-button .material-symbols-outlined,
+    .side-card-button .material-symbols-outlined {
+      transition: transform 180ms var(--motion-standard);
+    }
+    .task-completion-button:hover { box-shadow: none; }
+    @media (hover: hover) and (pointer: fine) {
+      .tab-button:hover, .navigation-settings:hover,
+      .icon-button:hover, .filter-chip:hover, .segment-button:hover, .text-button:hover,
+      .task-completion-button:hover, .classroom-open-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+      }
+      .lesson-item:hover, .event-row:hover, .side-card-button:hover {
+        transform: translateY(-2px);
+      }
+      .side-card:hover, #otherPanel .content-surface:hover,
+      .classroom-course-link:hover, .fantaclass-rule:hover {
+        transform: translateY(-2px);
+      }
+      .lesson-item:hover .event-glyph, .event-row:hover .event-glyph,
+      .side-card:hover .side-card-arrow, #otherPanel .content-surface:hover .soft-icon,
+      .classroom-course-link:hover .soft-icon {
+        transform: translateY(-2px) scale(1.04);
+      }
+      .event-row:hover .row-chevron, .lesson-item:hover .row-chevron,
+      .classroom-course-link:hover .classroom-course-action,
+      .classroom-open-button:hover .material-symbols-outlined:last-child {
+        transform: translateX(2px);
+      }
+      .fantaclass-rule:hover .fantaclass-points { transform: translateY(-2px) scale(1.04); }
+      .side-card.assessment-card:hover {
+        background: color-mix(in srgb, var(--md-sys-color-primary-container) 90%, var(--md-sys-color-on-primary-container));
+      }
+      .side-card.notice-card:hover {
+        background: color-mix(in srgb, var(--md-sys-color-secondary-container) 90%, var(--md-sys-color-on-secondary-container));
+      }
+      #otherPanel .classroom-open-button:hover { background: var(--md-sys-color-primary-container); }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .tab-button:hover, .navigation-settings:hover,
+      .icon-button:hover, .filter-chip:hover:not([aria-pressed="true"]),
+      .segment-button:hover:not([aria-pressed="true"]), .text-button:hover,
+      .task-completion-button:hover, .classroom-open-button:hover:not(:disabled) {
+        transform: none;
+      }
+      .lesson-item:hover, .event-row:hover, .side-card-button:hover,
+      .side-card:hover, #otherPanel .content-surface:hover,
+      .classroom-course-link:hover, .fantaclass-rule:hover { transform: none; }
+      .lesson-item:hover .event-glyph, .event-row:hover .event-glyph,
+      .side-card:hover .side-card-arrow, #otherPanel .content-surface:hover .soft-icon,
+      .classroom-course-link:hover .soft-icon, .event-row:hover .row-chevron,
+      .lesson-item:hover .row-chevron, .classroom-course-link:hover .classroom-course-action,
+      .classroom-open-button:hover .material-symbols-outlined, .fantaclass-rule:hover .fantaclass-points {
+        transform: none;
+      }
+    }
 </style>
 </head>
 <body>
