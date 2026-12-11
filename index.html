@@ -501,6 +501,24 @@
     .classroom-open-button:active { transform: scale(.985); }
     .classroom-content { width: min(100%, 960px); margin: 0 auto; padding: 40px 32px 64px; }
     .classroom-course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .fantaclass-content { width: min(100%, 1000px); }
+    .fantaclass-join { margin-bottom: 30px; }
+    .fantaclass-link-placeholder { opacity: .7; cursor: default; }
+    .fantaclass-rules-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin:0 0 20px; }
+    .fantaclass-rules-heading h2 { margin:0; font-size:22px; }
+    .fantaclass-rules-heading p { margin:7px 0 0; color:var(--md-sys-color-on-surface-variant); font-size:14px; }
+    .fantaclass-audience-filters { justify-content:flex-end; }
+    .fantaclass-rule-groups { display:grid; gap:30px; }
+    .fantaclass-rule-group h3 { margin:0 0 12px; font-size:18px; font-weight:650; }
+    .fantaclass-rule-list { display:grid; gap:10px; }
+    .fantaclass-rule { min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; border-radius:var(--md-sys-shape-corner-xl); background:var(--md-sys-color-surface-container-low); color:var(--md-sys-color-on-surface); }
+    .fantaclass-rule-copy { min-width:0; display:grid; gap:5px; }
+    .fantaclass-rule-copy strong { font-size:17px; line-height:1.3; font-weight:650; }
+    .fantaclass-rule-copy span { color:var(--md-sys-color-on-surface-variant); font-size:13px; }
+    .fantaclass-points { flex:0 0 auto; min-width:76px; min-height:48px; display:grid; place-items:center; padding:0 14px; border-radius:var(--md-sys-shape-corner-lg); font-size:20px; font-weight:750; font-variant-numeric:tabular-nums; }
+    .fantaclass-points.positive { background:var(--md-sys-color-tertiary-container); color:var(--md-sys-color-on-tertiary-container); }
+    .fantaclass-points.negative { background:var(--md-sys-color-surface-container-high); color:var(--md-sys-color-on-surface-variant); }
+    .fantaclass-empty { padding:24px; border-radius:var(--md-sys-shape-corner-lg); background:var(--md-sys-color-surface-container-low); color:var(--md-sys-color-on-surface-variant); }
     .classroom-course-link {
       min-width: 0; min-height: 86px; display: flex; align-items: center; gap: 14px; padding: 16px 18px;
       border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-lg);
@@ -755,6 +773,14 @@
       .classroom-content { padding: 24px 16px 48px; }
       .classroom-course-link { min-height: 76px; padding: 12px; gap: 10px; }
     }
+    @media (max-width: 680px) {
+      .fantaclass-content { padding:26px 18px calc(88px + env(safe-area-inset-bottom)); }
+      .fantaclass-rules-heading { display:grid; }
+      .fantaclass-audience-filters { justify-content:flex-start; }
+      .fantaclass-rule { min-height:72px; padding:15px 16px; gap:12px; }
+      .fantaclass-rule-copy strong { font-size:15px; }
+      .fantaclass-points { min-width:66px; min-height:44px; padding:0 10px; font-size:18px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
@@ -847,7 +873,7 @@
       </section>
       <section id="otherPanel" role="tabpanel" aria-labelledby="otherTab" hidden>
         <div class="page-header">
-          <div><h1>Altro</h1><p class="page-description">Collegamenti e informazioni utili.</p></div>
+          <div><h1>Altro</h1><p class="page-description">Apri i servizi della classe.</p></div>
         </div>
         <div class="overview-grid">
           <section class="content-surface" aria-labelledby="classroomLaunchTitle">
@@ -859,11 +885,14 @@
               <span class="material-symbols-outlined" aria-hidden="true">school</span><span>Apri Google Classroom</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </button>
           </section>
-          <section class="content-surface" aria-labelledby="usefulInfoTitle">
+          <section class="content-surface" aria-labelledby="fantaclassLaunchTitle">
             <div class="section-heading">
-              <div><h2 id="usefulInfoTitle">Informazioni utili</h2><p>Le informazioni che mi indicherai appariranno qui.</p></div>
-              <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">info</span></span>
+              <div><h2 id="fantaclassLaunchTitle">FantaClasse</h2><p>Bonus, malus e collegamento al campionato.</p></div>
+              <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">emoji_events</span></span>
             </div>
+            <button class="classroom-open-button" id="fantaclassOpenButton" type="button" aria-haspopup="dialog">
+              <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span><span>Apri FantaClasse</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
           </section>
         </div>
       </section>
@@ -932,6 +961,24 @@
     </div>
   </section>
 
+  <section class="event-page classroom-page fantaclass-page" id="fantaclassPage" role="dialog" aria-modal="true" aria-labelledby="fantaclassPageTitle" hidden>
+    <header class="event-page-bar"><button class="icon-button" id="fantaclassBack" type="button" aria-label="Torna ad Altro"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button><span class="event-page-bar-title" id="fantaclassPageTitle">FantaClasse</span></header>
+    <div class="classroom-content fantaclass-content">
+      <div class="page-header"><div><h1>FantaClasse</h1><p class="page-description">Bonus e malus del campionato di classe.</p></div></div>
+      <section class="fantaclass-join content-surface" aria-labelledby="fantaclassJoinTitle">
+        <div class="section-heading"><div><h2 id="fantaclassJoinTitle">Entra nel campionato</h2><p>Il collegamento verrà aggiunto qui quando me lo invierai.</p></div><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">emoji_events</span></span></div>
+        <button class="classroom-open-button fantaclass-link-placeholder" type="button" disabled><span class="material-symbols-outlined" aria-hidden="true">link</span><span>Link in arrivo</span></button>
+      </section>
+      <section class="fantaclass-rules" aria-labelledby="fantaclassRulesTitle">
+        <div class="fantaclass-rules-heading"><div><h2 id="fantaclassRulesTitle">Bonus e malus</h2><p>Mostra le regole che riguardano:</p></div>
+          <div class="filter-chips fantaclass-audience-filters" role="group" aria-label="Filtra le regole per destinatario">
+            <button class="filter-chip" type="button" data-fantaclass-audience="students" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">school</span>Studenti</button>
+            <button class="filter-chip" type="button" data-fantaclass-audience="teachers" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">person</span>Professori</button>
+          </div>
+        </div><div id="fantaclassRuleList" class="fantaclass-rule-groups" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -965,6 +1012,8 @@
     let classroomHistoryOpen = false;
     let classroomClosing = false;
     let lastFocusedClassroomElement = null;
+    let fantaclassHistoryOpen = false, fantaclassClosing = false, lastFocusedFantaclassElement = null;
+    const fantaclassAudienceSelection = new Set(["students", "teachers"]);
     let activeTab = "today";
     let lastFocusedElement = null;
     let toastTimer = 0;
@@ -981,6 +1030,9 @@
     const eventPage = document.getElementById("eventPage");
     const classroomPage = document.getElementById("classroomPage");
     const classroomOpenButton = document.getElementById("classroomOpenButton");
+    const fantaclassPage = document.getElementById("fantaclassPage");
+    const fantaclassOpenButton = document.getElementById("fantaclassOpenButton");
+    const fantaclassRuleList = document.getElementById("fantaclassRuleList");
 
     function icon(name, className) {
       return '<span class="material-symbols-outlined ' + (className || '') + '" aria-hidden="true">' + name + '</span>';
@@ -1097,6 +1149,25 @@
         '<span class="event-copy"><span class="event-title">' + escapeHtml(e.title) + '</span><span class="event-support">' + eventSupportMarkup(e) + '</span></span>' +
         '<span class="row-chevron">' + icon("chevron_right") + '</span></button>';
     }
+    const fantaclassRules = [{"group":"Comportamento","title":"Abusa Mengozzi","points":200,"audiences":["students"]},{"group":"Comportamento","title":"Sciopera","points":170,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Andiamo in laboratorio","points":100,"audiences":["teachers"]},{"group":"Comportamento","title":"Bullizza lo studente","points":100,"audiences":["teachers"]},{"group":"Comportamento","title":"Corregge il prof (e ha ragione)","points":100,"audiences":["students"]},{"group":"Comportamento","title":"Porta da mangiare per tutta la classe","points":100,"audiences":["students"]},{"group":"Comportamento","title":"Pausa paglia","points":100,"audiences":["students"]},{"group":"Comportamento","title":"Fa partire una discussione che salta la spiegazione","points":80,"audiences":["students"]},{"group":"Comportamento","title":"Vestito uguale a qualcun altro","points":80,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Fa ridere tutta la classe","points":50,"audiences":["students"]},{"group":"Comportamento","title":"Fa guardare film","points":50,"audiences":["teachers"]},{"group":"Comportamento","title":"Inciampa o cade","points":50,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Rompe qualcosa","points":50,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Esce prima perché sta male","points":40,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Starnuto rumorosissimo","points":30,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Dice Oibò","points":10,"audiences":["teachers"]},{"group":"Comportamento","title":"Dice suppergiù all’incircaquasi","points":10,"audiences":["teachers"]},{"group":"Comportamento","title":"Insulta un compagno","points":10,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Bestemmia","points":-20,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Arriva in ritardo","points":-30,"audiences":["students"]},{"group":"Comportamento","title":"Si addormenta durante la lezione","points":-30,"audiences":["students"]},{"group":"Comportamento","title":"Non svolge educazione fisica","points":-40,"audiences":["students"]},{"group":"Comportamento","title":"Scoperto mentre usa il telefono","points":-45,"audiences":["students"]},{"group":"Comportamento","title":"Fa giocare a tamburello","points":-50,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Usa il telefono e viene beccato","points":-50,"audiences":["students"]},{"group":"Comportamento","title":"Dimentica qualcosa a casa","points":-50,"audiences":["students"]},{"group":"Comportamento","title":"Fa mettere esercizi in più facendo arrabbiare la prof","points":-100,"audiences":["students"]},{"group":"Comportamento","title":"Media classe insufficiente","points":-100,"audiences":["teachers"]},{"group":"Comportamento","title":"Si fa male durante l’ora di educazione fisica","points":-150,"audiences":["students","teachers"]},{"group":"Comportamento","title":"Viene mandato fuori dalla classe","points":-150,"audiences":["students"]},{"group":"Comportamento","title":"Prende una nota","points":-300,"audiences":["students"]},{"group":"Comportamento","title":"Ricorda della verifica o dell’interrogazione alla prof","points":-500,"audiences":["students"]},{"group":"Interrogazioni","title":"3+ interrogazioni lo stesso giorno","points":130,"audiences":["students"]},{"group":"Interrogazioni","title":"Si offre volontario","points":80,"audiences":["students"]},{"group":"Interrogazioni","title":"2 interrogazioni lo stesso giorno","points":60,"audiences":["students"]},{"group":"Interrogazioni","title":"Si giustifica","points":-30,"audiences":["students"]},{"group":"Interrogazioni","title":"Consegna per ultimo","points":-50,"audiences":["students"]},{"group":"Interrogazioni","title":"Salta interrogazione programmata","points":-90,"audiences":["students"]},{"group":"Verifiche scritte","title":"Consegna per primo","points":50,"audiences":["students"]},{"group":"Verifiche scritte","title":"Suggerisce","points":50,"audiences":["students"]},{"group":"Verifiche scritte","title":"Viene spostato durante una verifica","points":-20,"audiences":["students"]},{"group":"Verifiche scritte","title":"Scoperto a copiare","points":-150,"audiences":["students"]},{"group":"Verifiche scritte","title":"Consegna in bianco","points":-300,"audiences":["students"]}];
+    function renderFantaclassRules() {
+      if (!fantaclassAudienceSelection.size) {
+        fantaclassRuleList.innerHTML = '<p class="fantaclass-empty">Seleziona Studenti, Professori o entrambi per vedere le regole.</p>';
+        return;
+      }
+      fantaclassRuleList.innerHTML = ["Comportamento","Interrogazioni","Verifiche scritte"].map(function(group) {
+        const rules = fantaclassRules.filter(function(rule) { return rule.group === group && rule.audiences.some(function(a) { return fantaclassAudienceSelection.has(a); }); });
+        if (!rules.length) return "";
+        const id = "fantaclass-" + group.toLowerCase().replace(/\s+/g,"-");
+        return '<section class="fantaclass-rule-group" aria-labelledby="' + id + '"><h3 id="' + id + '">' + escapeHtml(group) + '</h3><div class="fantaclass-rule-list">' +
+          rules.map(function(rule) {
+            const audience = rule.audiences.map(function(a) { return a === "students" ? "Studenti" : "Professori"; }).join(" · ");
+            const points = (rule.points > 0 ? "+" : "−") + Math.abs(rule.points);
+            return '<article class="fantaclass-rule"><div class="fantaclass-rule-copy"><strong>' + escapeHtml(rule.title) + '</strong><span>' + audience + '</span></div><span class="fantaclass-points ' + (rule.points > 0 ? "positive" : "negative") + '">' + points + '</span></article>';
+          }).join("") + '</div></section>';
+      }).join("");
+    }
+
     function openEvent(id) {
       const e = events.find(function(item) { return item.id === id; });
       if (!e) return;
@@ -1149,6 +1220,26 @@
       document.getElementById("appShell").removeAttribute("aria-hidden");
       document.body.style.overflow = "";
       if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
+    });
+    function openFantaclass() {
+      lastFocusedFantaclassElement = document.activeElement;
+      fantaclassClosing = false; fantaclassPage.classList.remove("closing");
+      try { history.pushState({classHubFantaclass:true}, "", location.href); fantaclassHistoryOpen = true; } catch (error) { fantaclassHistoryOpen = false; }
+      fantaclassPage.hidden = false; document.getElementById("appShell").inert = true;
+      document.getElementById("appShell").setAttribute("aria-hidden", "true"); document.body.style.overflow = "hidden";
+      renderFantaclassRules(); document.getElementById("fantaclassBack").focus();
+    }
+    function closeFantaclass(fromHistory) {
+      if (fantaclassPage.hidden || fantaclassClosing) return;
+      if (fantaclassHistoryOpen && !fromHistory) history.back();
+      fantaclassHistoryOpen = false; fantaclassClosing = true; fantaclassPage.classList.add("closing");
+    }
+    fantaclassPage.addEventListener("animationend", function(event) {
+      if (event.animationName !== "page-out" || !fantaclassClosing) return;
+      fantaclassPage.hidden = true; fantaclassPage.classList.remove("closing"); fantaclassClosing = false;
+      document.getElementById("appShell").inert = false; document.getElementById("appShell").removeAttribute("aria-hidden");
+      document.body.style.overflow = "";
+      if (lastFocusedFantaclassElement && typeof lastFocusedFantaclassElement.focus === "function") lastFocusedFantaclassElement.focus();
     });
     function openClassroom() {
       lastFocusedClassroomElement = document.activeElement;
@@ -1415,8 +1506,19 @@
     window.addEventListener("popstate", function() {
       if (!eventPage.hidden) closeEvent(true);
       if (!classroomPage.hidden) closeClassroom(true);
+      if (!fantaclassPage.hidden) closeFantaclass(true);
     });
     classroomOpenButton.addEventListener("click", openClassroom);
+    fantaclassOpenButton.addEventListener("click", openFantaclass);
+    document.getElementById("fantaclassBack").addEventListener("click", function() { closeFantaclass(false); });
+    document.querySelectorAll("[data-fantaclass-audience]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        const audience = button.dataset.fantaclassAudience;
+        if (fantaclassAudienceSelection.has(audience)) fantaclassAudienceSelection.delete(audience); else fantaclassAudienceSelection.add(audience);
+        button.setAttribute("aria-pressed", String(fantaclassAudienceSelection.has(audience)));
+        renderFantaclassRules();
+      });
+    });
     document.getElementById("classroomBack").addEventListener("click", function() { closeClassroom(false); });
     document.getElementById("detailBack").addEventListener("click", closeEvent);
     document.getElementById("taskCompletionButton").addEventListener("click", function() {
@@ -1432,7 +1534,7 @@
       button.innerHTML = icon(completed ? "undo" : "check") + (completed ? "Segna come non completato" : "Segna come completato");
       button.setAttribute("aria-pressed", String(completed));
     });
-    document.addEventListener("keydown", function(event) { if (event.key !== "Escape") return; if (!eventPage.hidden) closeEvent(); else if (!classroomPage.hidden) closeClassroom(false); });
+    document.addEventListener("keydown", function(event) { if (event.key !== "Escape") return; if (!eventPage.hidden) closeEvent(); else if (!classroomPage.hidden) closeClassroom(false); else if (!fantaclassPage.hidden) closeFantaclass(false); });
     settingsButton.addEventListener("click", function() { activateTab("settings", false); });
     document.querySelector(".segmented-control").addEventListener("click", function(event) {
       const button = event.target.closest("[data-mode]");
