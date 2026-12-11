@@ -1050,6 +1050,47 @@
     @media (hover: hover) and (pointer: fine) {
       .brand-home-button:hover .brand-mark { transform:translateY(-2px) scale(1.04); }
     }
+
+    .fantaclass-link-placeholder { opacity:1; cursor:pointer; }
+    #eventPage.event-page {
+      display:grid; place-items:center; overflow:hidden; padding:24px;
+      background:rgba(0,0,0,.38); backdrop-filter:blur(3px);
+      animation:event-overlay-in 180ms var(--motion-standard) both;
+    }
+    #eventPage .event-dialog-surface {
+      width:min(100%, 900px); max-height:calc(100dvh - 48px); min-height:0;
+      display:flex; flex-direction:column; overflow:hidden;
+      border-radius:var(--md-sys-shape-corner-xl);
+      background:var(--md-sys-color-surface); color:var(--md-sys-color-on-surface);
+      box-shadow:var(--md-sys-elevation-2);
+      transform-origin:center; animation:event-dialog-in 220ms var(--motion-standard) both;
+    }
+    #eventPage .event-page-bar {
+      position:relative; flex:0 0 auto; padding:0 20px;
+      background:var(--md-sys-color-surface-container-low);
+      border-bottom:1px solid var(--md-sys-color-outline-variant);
+      backdrop-filter:none;
+    }
+    #eventPage .event-detail-content {
+      width:auto; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain;
+      margin:0; padding:clamp(28px,5vw,56px) clamp(22px,6vw,64px) 44px;
+    }
+    #eventPage.event-page.closing { animation:event-overlay-out 180ms ease both; }
+    #eventPage.event-page.closing .event-dialog-surface { animation:event-dialog-shrink 180ms var(--motion-standard) both; }
+    @keyframes event-overlay-in { from { opacity:0; } to { opacity:1; } }
+    @keyframes event-dialog-in { from { opacity:.9; transform:translateY(8px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes event-dialog-shrink { to { opacity:0; transform:translateY(5px) scale(.92); } }
+    @keyframes event-overlay-out { to { opacity:0; } }
+    @media (max-width: 640px) {
+      #eventPage.event-page { padding:12px; }
+      #eventPage .event-dialog-surface { width:100%; max-height:calc(100dvh - 24px); border-radius:var(--md-sys-shape-corner-xl); }
+      #eventPage .event-page-bar { height:56px; padding:0 12px; }
+      #eventPage .event-detail-content { padding:28px 20px calc(28px + env(safe-area-inset-bottom)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #eventPage .event-dialog-surface { animation-duration:.01ms; }
+      #eventPage.event-page.closing .event-dialog-surface { animation-duration:.01ms; }
+    }
 </style>
 </head>
 <body>
@@ -1204,6 +1245,7 @@
   </div>
 
   <section class="event-page" id="eventPage" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+    <div class="event-dialog-surface">
     <header class="event-page-bar">
       <button class="icon-button" id="detailBack" type="button" aria-label="Torna indietro">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
@@ -1214,6 +1256,7 @@
       <h1 id="detailTitle"></h1>
       <section class="detail-description" id="detailDescription"><p id="detailDescriptionText"></p></section>
       <div class="task-completion-row"><button class="task-completion-button" id="taskCompletionButton" type="button" hidden></button></div>
+    </div>
     </div>
   </section>
 
@@ -1247,7 +1290,7 @@
       <div class="page-header"><div><h1>FantaClasse</h1><p class="page-description">Bonus e malus del campionato di classe.</p></div></div>
       <section class="fantaclass-join content-surface" aria-labelledby="fantaclassJoinTitle">
         <div class="section-heading"><div><h2 id="fantaclassJoinTitle">Entra nel campionato</h2><p>Stiamo preparando il collegamento al campionato: sarà disponibile qui prossimamente.</p></div><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">emoji_events</span></span></div>
-        <button class="classroom-open-button fantaclass-link-placeholder" type="button" disabled><span class="material-symbols-outlined" aria-hidden="true">link</span><span>Link in arrivo</span></button>
+        <button class="classroom-open-button fantaclass-link-placeholder" type="button"><span class="material-symbols-outlined" aria-hidden="true">link</span><span>Link in arrivo</span></button>
       </section>
       <section class="fantaclass-rules" aria-labelledby="fantaclassRulesTitle">
         <div class="fantaclass-rules-heading"><div><h2 id="fantaclassRulesTitle">Bonus e malus</h2><p>Mostra le regole che riguardano:</p></div>
@@ -1499,7 +1542,7 @@
       eventPage.classList.add("closing");
     }
     eventPage.addEventListener("animationend", function(event) {
-      if (event.animationName !== "page-out" || !eventClosing) return;
+      if (event.animationName !== "event-overlay-out" || !eventClosing) return;
       eventPage.hidden = true;
       eventPage.classList.remove("closing");
       eventClosing = false;
@@ -1805,7 +1848,10 @@
       });
     });
     document.getElementById("classroomBack").addEventListener("click", function() { closeClassroom(false); });
-    document.getElementById("detailBack").addEventListener("click", closeEvent);
+    document.getElementById("detailBack").addEventListener("click", function() { closeEvent(false); });
+    eventPage.addEventListener("click", function(event) {
+      if (event.target === eventPage) closeEvent(false);
+    });
     document.getElementById("taskCompletionButton").addEventListener("click", function() {
       const e = events.find(function(item) { return item.id === activeEventId; });
       if (!e || e.kind !== "lesson" || !e.description) return;
