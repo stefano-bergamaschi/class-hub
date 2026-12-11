@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,link,menu_book,more_horiz,palette,quiz,school,settings,today,undo&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back,assignment,brightness_auto,calendar_month,campaign,check,chevron_right,close,dark_mode,filter_list,info,light_mode,link,menu_book,more_horiz,open_in_new,palette,quiz,school,settings,today,undo&display=block">
   <style>
     :root {
       color-scheme: light;
@@ -489,6 +489,35 @@
     .theme-hue-slider::-webkit-slider-thumb { width: 28px; height: 28px; appearance: none; -webkit-appearance: none; border: 3px solid var(--md-sys-color-surface); border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: 0 1px 5px #0006; }
     .theme-hue-slider::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--md-sys-color-surface); border-radius: 50%; background: var(--theme-seed, #6750A4); box-shadow: 0 1px 5px #0006; }
     .settings-saved { margin: 22px 0 0; padding: 12px 14px; border-radius: var(--md-sys-shape-corner-md); background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant); font-size: 12px; }
+    .classroom-open-button {
+      width: calc(100% - 32px); min-height: 54px; display: flex; align-items: center; gap: 12px; margin: 0 16px 16px;
+      padding: 0 16px; border: 0; border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+      font-size: 14px; font-weight: 650; text-align: left; cursor: pointer;
+      transition: transform 150ms var(--motion-standard), background-color 160ms var(--motion-standard);
+    }
+    .classroom-open-button span:nth-child(2) { flex: 1; }
+    .classroom-open-button .material-symbols-outlined { font-size: 21px; }
+    .classroom-open-button:active { transform: scale(.985); }
+    .classroom-content { width: min(100%, 960px); margin: 0 auto; padding: 40px 32px 64px; }
+    .classroom-course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .classroom-course-link {
+      min-width: 0; min-height: 86px; display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+      border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-lg);
+      background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); text-decoration: none;
+      transition: transform 160ms var(--motion-standard), background-color 160ms var(--motion-standard), border-color 160ms var(--motion-standard);
+    }
+    .classroom-course-link .soft-icon { width: 48px; height: 48px; flex-basis: 48px; border-radius: 16px; }
+    .classroom-course-copy { min-width: 0; flex: 1; display: grid; gap: 5px; }
+    .classroom-course-copy strong { font-size: 16px; font-weight: 650; }
+    .classroom-course-copy > span { color: var(--md-sys-color-on-surface-variant); font-size: 13px; }
+    .classroom-course-action { color: var(--md-sys-color-primary); font-size: 20px; }
+    .classroom-course-link:active { transform: scale(.99); }
+    .classroom-course-link:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 3px; }
+    @media (hover: hover) and (pointer: fine) {
+      .classroom-course-link:hover { border-color: var(--md-sys-color-outline); background: var(--md-sys-color-surface-container); transform: translateY(-2px); }
+      .classroom-open-button:hover { background: var(--md-sys-color-primary-container); }
+    }
     .toast {
       position: fixed; z-index: 50; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
       max-width: calc(100vw - 32px); padding: 13px 18px; border-radius: 14px;
@@ -607,17 +636,19 @@
       .home-greeting { flex-wrap: wrap; gap: 6px 12px; }
       .nav-dock { top: auto; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); flex-direction: row; gap: 8px; max-width: calc(100vw - 16px); }
       .primary-tabs {
-        width: max-content; max-width: calc(100vw - 80px); height: 64px; flex-direction: row; justify-content: center; align-items: center;
-        padding: 6px; gap: 4px; border: 1px solid var(--md-sys-color-outline-variant);
+        width: max-content; max-width: calc(100vw - 80px); height: 56px; flex-direction: row; justify-content: center; align-items: center;
+        padding: 4px; gap: 2px; border: 1px solid var(--md-sys-color-outline-variant);
       }
-      .settings-dock { width: max-content; max-width: calc(100vw - 80px); height: 64px; align-items: center; padding: 6px; gap: 4px; }
-      .navigation-settings { width: auto; min-width: 0; height: 50px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 14px; }
-      .navigation-settings .material-symbols-outlined { font-size: 20px; }
-      .navigation-settings-label { max-width: 100px; font-size: 13px; }
-      .navigation-settings[aria-pressed="true"] { height: 50px; gap: 7px; padding: 0 16px; }
+      .settings-dock { width: max-content; max-width: calc(100vw - 80px); height: 56px; align-items: center; padding: 4px; gap: 2px; }
+      .navigation-settings { width: auto; min-width: 0; height: 46px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 11px; }
+      .navigation-settings .material-symbols-outlined { font-size: 19px; }
+      .navigation-settings-label { max-width: 100px; font-size: 12px; }
+      .navigation-settings[aria-pressed="true"] { height: 46px; gap: 5px; padding: 0 12px; }
       .navigation-settings[aria-pressed="true"] .navigation-settings-label { max-width: 100px; }
-      .tab-button { width: auto; min-width: 0; height: 50px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 14px; font-size: 13px; transition: gap 180ms ease, padding 180ms ease, background 180ms ease, color 180ms ease; }
-      .tab-button[aria-selected="true"] { height: 50px; gap: 7px; padding: 0 16px; }
+      .tab-button { width: auto; min-width: 0; height: 44px; flex: 0 0 auto; flex-direction: row; gap: 0; padding: 0 9px; font-size: 12px; transition: gap 180ms ease, padding 180ms ease, background 180ms ease, color 180ms ease; }
+      .tab-button[aria-selected="true"] { height: 44px; gap: 4px; padding: 0 10px; }
+      .classroom-content { padding: 30px 20px 56px; }
+      .classroom-course-grid { grid-template-columns: 1fr; gap: 12px; }
       main { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
       .app-footer { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
       .toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
@@ -714,13 +745,15 @@
       }
     }
     @media (max-width: 380px) {
-      .nav-dock { flex-direction: column; gap: 4px; }
-      .primary-tabs { max-width: calc(100vw - 24px); }
-      .tab-button { padding: 0 6px; font-size: 11px; }
-      .tab-button[aria-selected="true"] { gap: 4px; padding: 0 8px; }
-      .settings-dock { height: 48px; padding: 4px; }
-      .navigation-settings { height: 38px; padding: 0 10px; font-size: 12px; }
-      .navigation-settings[aria-pressed="true"] { height: 38px; gap: 5px; padding: 0 10px; }
+      .nav-dock { flex-direction: column; gap: 3px; }
+      .primary-tabs { max-width: calc(100vw - 24px); height: 52px; padding: 3px; }
+      .tab-button { height: 40px; padding: 0 5px; font-size: 11px; }
+      .tab-button[aria-selected="true"] { height: 40px; gap: 3px; padding: 0 7px; }
+      .settings-dock { height: 42px; padding: 3px; }
+      .navigation-settings { height: 34px; padding: 0 8px; font-size: 11px; }
+      .navigation-settings[aria-pressed="true"] { height: 34px; gap: 4px; padding: 0 8px; }
+      .classroom-content { padding: 24px 16px 48px; }
+      .classroom-course-link { min-height: 76px; padding: 12px; gap: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -817,11 +850,14 @@
           <div><h1>Altro</h1><p class="page-description">Collegamenti e informazioni utili.</p></div>
         </div>
         <div class="overview-grid">
-          <section class="content-surface" aria-labelledby="usefulLinksTitle">
+          <section class="content-surface" aria-labelledby="classroomLaunchTitle">
             <div class="section-heading">
-              <div><h2 id="usefulLinksTitle">Collegamenti utili</h2><p>I collegamenti che mi indicherai appariranno qui.</p></div>
-              <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">link</span></span>
+              <div><h2 id="classroomLaunchTitle">Google Classroom</h2><p>Apri i corsi delle tue materie.</p></div>
+              <span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span>
             </div>
+            <button class="classroom-open-button" id="classroomOpenButton" type="button" aria-haspopup="dialog">
+              <span class="material-symbols-outlined" aria-hidden="true">school</span><span>Apri Google Classroom</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
           </section>
           <section class="content-surface" aria-labelledby="usefulInfoTitle">
             <div class="section-heading">
@@ -872,6 +908,30 @@
     </div>
   </section>
 
+  <section class="event-page classroom-page" id="classroomPage" role="dialog" aria-modal="true" aria-labelledby="classroomPageTitle" hidden>
+    <header class="event-page-bar">
+      <button class="icon-button" id="classroomBack" type="button" aria-label="Torna ad Altro">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button><span class="event-page-bar-title" id="classroomPageTitle">Google Classroom</span>
+    </header>
+    <div class="classroom-content">
+      <div class="page-header">
+        <div><h1>Collegamenti utili</h1><p class="page-description">Scegli una materia per aprire il corso in Google Classroom.</p></div>
+      </div>
+      <div class="classroom-course-grid" aria-label="Corsi Google Classroom">
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODk4MzU3NjA5NjQ1" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Matematica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg4NzIwNDI4Nzkx" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Arte</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/NzIwMTkxNTI1NzU5" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Italiano</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg1MzQ0MTU0ODY1" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Informatica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg0ODAwMTEwNDgw" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Filosofia</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODg0ODAyNDQyMTQy" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Storia</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/ODA4NDc3NjU1MjE2" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Scienze</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/NzMxMDQzOTcxNjE4" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Educazione fisica</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+        <a class="classroom-course-link" href="https://classroom.google.com/u/0/c/MjA3OTU4NTEzMTAx" target="_blank" rel="noopener noreferrer"><span class="soft-icon" aria-hidden="true"><span class="material-symbols-outlined">school</span></span><span class="classroom-course-copy"><strong>Inglese</strong><span>Apri il corso</span></span><span class="material-symbols-outlined classroom-course-action" aria-hidden="true">open_in_new</span></a>
+      </div>
+    </div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -902,6 +962,9 @@
     let activeEventId = null;
     let eventHistoryOpen = false;
     let eventClosing = false;
+    let classroomHistoryOpen = false;
+    let classroomClosing = false;
+    let lastFocusedClassroomElement = null;
     let activeTab = "today";
     let lastFocusedElement = null;
     let toastTimer = 0;
@@ -916,6 +979,8 @@
     const settingsPanel = document.getElementById("settingsPanel");
     const settingsButton = document.getElementById("settingsButton");
     const eventPage = document.getElementById("eventPage");
+    const classroomPage = document.getElementById("classroomPage");
+    const classroomOpenButton = document.getElementById("classroomOpenButton");
 
     function icon(name, className) {
       return '<span class="material-symbols-outlined ' + (className || '') + '" aria-hidden="true">' + name + '</span>';
@@ -1084,6 +1149,37 @@
       document.getElementById("appShell").removeAttribute("aria-hidden");
       document.body.style.overflow = "";
       if (lastFocusedElement && typeof lastFocusedElement.focus === "function") lastFocusedElement.focus();
+    });
+    function openClassroom() {
+      lastFocusedClassroomElement = document.activeElement;
+      classroomClosing = false;
+      classroomPage.classList.remove("closing");
+      try {
+        history.pushState({classHubClassroom:true}, "", location.href);
+        classroomHistoryOpen = true;
+      } catch (error) { classroomHistoryOpen = false; }
+      classroomPage.hidden = false;
+      document.getElementById("appShell").inert = true;
+      document.getElementById("appShell").setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "hidden";
+      document.getElementById("classroomBack").focus();
+    }
+    function closeClassroom(fromHistory) {
+      if (classroomPage.hidden || classroomClosing) return;
+      if (classroomHistoryOpen && !fromHistory) history.back();
+      classroomHistoryOpen = false;
+      classroomClosing = true;
+      classroomPage.classList.add("closing");
+    }
+    classroomPage.addEventListener("animationend", function(event) {
+      if (event.animationName !== "page-out" || !classroomClosing) return;
+      classroomPage.hidden = true;
+      classroomPage.classList.remove("closing");
+      classroomClosing = false;
+      document.getElementById("appShell").inert = false;
+      document.getElementById("appShell").removeAttribute("aria-hidden");
+      document.body.style.overflow = "";
+      if (lastFocusedClassroomElement && typeof lastFocusedClassroomElement.focus === "function") lastFocusedClassroomElement.focus();
     });
     function sideCard(items, label, glyph, klass, emptyMessage) {
       const heading = '<div class="side-card-head"><span class="side-card-label">' + icon(glyph) + label + '</span></div>';
@@ -1318,7 +1414,10 @@
     });
     window.addEventListener("popstate", function() {
       if (!eventPage.hidden) closeEvent(true);
+      if (!classroomPage.hidden) closeClassroom(true);
     });
+    classroomOpenButton.addEventListener("click", openClassroom);
+    document.getElementById("classroomBack").addEventListener("click", function() { closeClassroom(false); });
     document.getElementById("detailBack").addEventListener("click", closeEvent);
     document.getElementById("taskCompletionButton").addEventListener("click", function() {
       const e = events.find(function(item) { return item.id === activeEventId; });
